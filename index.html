@@ -238,6 +238,23 @@ button,.tab,.chip{touch-action:manipulation;-webkit-user-select:none;user-select
 .svl{display:flex;flex-wrap:wrap;gap:6px 14px}.svk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.svk i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
 #outq{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;appearance:none;border:0;border-radius:999px;background:var(--ink);color:var(--ground);font:800 13px Manrope,sans-serif;padding:9px 16px;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;white-space:nowrap}
 .sk{background:var(--soft);border-radius:14px;animation:skp 1.1s ease-in-out infinite alternate}@keyframes skp{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.graf-months{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
+.graf-designer{display:grid;gap:8px;margin-top:18px}
+.graf-designer .sec{margin:0}
+.graf-work .t b,.graf-link .t b{white-space:normal;overflow-wrap:anywhere}
+.graf-work .v{max-width:42%}
+.graf-detail .graf-file{margin-top:8px}
+.graf-work input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
+.graf-file,.graf-action{width:100%;border-radius:14px;padding:12px 16px;font-weight:800;text-align:center}
+.graf-action{background:#B23A0C;color:white}
+.graf-action:disabled{background:var(--sep);color:var(--muted)}
+.graf-link{color:inherit;text-decoration:none}
+.graf-link .t b{color:var(--accent)}
+html:not([data-vid="2"]) .graf-link .t b,html:not([data-vid="2"]) .graf-months .chip.ak{color:#B23A0C}
+.graf-detail .kv b{white-space:normal;overflow-wrap:anywhere;text-align:right}
+.graf-detail .graf-action{margin-top:12px}
+.graf-notice{margin:10px 0;color:var(--ink);text-transform:none;letter-spacing:normal}
+.graf-notice .chip{margin-top:6px;min-height:40px}
 </style></head><body>
 <div id="app">
   <div class="views in" id="v-home"></div>
@@ -258,7 +275,7 @@ button,.tab,.chip{touch-action:manipulation;-webkit-user-select:none;user-select
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "";
-const BUILD = "20261202-0838";
+const BUILD = "20261202-1036";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -299,6 +316,7 @@ const TAB_DIRS = new Set(PERSON ? DATA.rates.filter(r=>r[3]===WHO && /продю
 const MY_TAB=String(((DATA.people||[]).find(p=>p[0]===WHO)||[])[5]||'');
 
 const TTV_READ = PERSON && /ОТЧ[ЁЕ]Т_ТТВ/i.test(MY_TAB);
+const GRAF_REVIEWER = DATA.grafReviewer===true && !DEMO && !PREVIEW && !window.BASE && (ROLE==='admin'||ROLE==='person');
 const TTV_UNITS_EDITOR = TTV_READ && ROLE==='person' && !PREVIEW && !window.BASE && DATA.ttvUnitsEditor===true;
 
 const PAY_READ = PERSON && /ЗАРПЛАТЫ/i.test(MY_TAB);
@@ -317,7 +335,7 @@ function opsPart(d,g){ return tabelRows(d,g).some(isOpRow)&&(!PERSON||TAB_OPS||(
 function myDirOk(e,d,g){ const rows=tabelRows(d,g).filter(r=>canFill(r,d)); if(!rows.length) return true; return (!dirPart(d)||!rows.some(r=>!isOpRow(r))||partOk(e,d,false))&&(!opsPart(d,g)||partOk(e,d,true)); }
 function myPartOk(e,g){ const ds=g.dirs.filter(d=>DIRS[d]&&tabHas(d,g)&&tabelRows(d,g).some(r=>canFill(r,d))); return ds.length>0&&ds.every(d=>myDirOk(e,d,g)); }
 if(PERSON){ const STAFF=new Set((DATA.people||[]).map(p=>p[0])); const okWho=PAY_READ?(n=>STAFF.has(n)):(n=>n===WHO); if(PAY_READ) DATA.rates=DATA.rates.filter(r=>!/^(Фонд|Мельников$)/.test(String(r[3]||'')));
-  DATA.acc=(DATA.acc||[]).filter(a=>okWho(a[2])); DATA.pay=(DATA.pay||[]).filter(p=>okWho(p[6])); DATA.debts=(DATA.debts||[]).filter(d=>okWho(d[2])&&d[3]==='зачёт').map(d=>[d[0],d[1],d[2],d[3],d[4],'',(/из выплаты за\s+[А-Яа-яЁё]+\s+\d{4}/.exec(String(d[6]||''))||[''])[0],'','',d[9]||'']); DATA.roles=(DATA.roles||[]).filter(r=>r[0]===WHO); if(!TTV_READ&&!PAY_READ) DATA.ttv=(DATA.ttv||[]).filter(r=>r[7]===WHO); DATA.acts=[]; DATA.closed=[]; if(!DOC_READ){ DATA.arh=(DATA.arh||[]).filter(r=>famEq(r[4],WHO)||(famEq(r[3],WHO)&&!/хк|трактор/i.test(String(r[3]||'')))); }  DATA.tasks=(DATA.tasks||[]).filter(t=>t[2]===WHO); DATA.adchat=(DATA.adchat||[]).map(a=>[a[0],a[1],'','',a[4],a[5],a[6]]); 
+  DATA.acc=(DATA.acc||[]).filter(a=>okWho(a[2])||(GRAF_REVIEWER&&a[1]==='GRAPH'&&grafDesigner(a[2]))); DATA.pay=(DATA.pay||[]).filter(p=>okWho(p[6])); DATA.debts=(DATA.debts||[]).filter(d=>okWho(d[2])&&d[3]==='зачёт').map(d=>[d[0],d[1],d[2],d[3],d[4],'',(/из выплаты за\s+[А-Яа-яЁё]+\s+\d{4}/.exec(String(d[6]||''))||[''])[0],'','',d[9]||'']); DATA.roles=(DATA.roles||[]).filter(r=>r[0]===WHO); if(!TTV_READ&&!PAY_READ) DATA.ttv=(DATA.ttv||[]).filter(r=>r[7]===WHO); DATA.acts=[]; DATA.closed=[]; if(!DOC_READ){ DATA.arh=(DATA.arh||[]).filter(r=>famEq(r[4],WHO)||(famEq(r[3],WHO)&&!/хк|трактор/i.test(String(r[3]||'')))); }  DATA.tasks=(DATA.tasks||[]).filter(t=>t[2]===WHO); DATA.adchat=(DATA.adchat||[]).map(a=>[a[0],a[1],'','',a[4],a[5],a[6]]); 
   
   TAB_DIRS.forEach(d=>MY_DIRS.add(d)); if(TAB_OPS) DATA.rates.filter(r=>/^Оператор(?! системы)/.test(r[1])&&!/техника|аренда/.test(r[4]||'')).forEach(r=>MY_DIRS.add(r[0]));
   
@@ -603,11 +621,11 @@ window.__rabFlush=rabFlush; setTimeout(rabFlush,6500); clearInterval(window.__ra
 function hasGraf(name){ return RATES.some(r=>r.dir==='GRAPH'&&r.who===name)||ACC.some(a=>a.dir==='GRAPH'&&a.who===name)||RAB.some(x=>x.kind==='графика'&&x.who===name); }
 function adRate(name,dir){ const r=RATES.find(x=>x.dir===dir&&x.who===name&&/реклам/i.test(x.pos)); return r?r.rate:0; }
 function hasAds(name){ return ['MK_KHL','MK_MHL','MK_ZHL'].some(d=>adRate(name,d)>0); }
-function cabSecs(){ const s=[]; if(TTV_READ) s.push(['ttv','Трактор ТВ']); else if(hasReport(WHO)) s.push(['ttv','Трактор ТВ']); if(hasAds(WHO)) s.push(['work','Работа']); if(hasGraf(WHO)) s.push(['graf','Графика']); return s; }
+function cabSecs(){ const s=[]; if(TTV_READ) s.push(['ttv','Трактор ТВ']); else if(hasReport(WHO)) s.push(['ttv','Трактор ТВ']); if(hasAds(WHO)) s.push(['work','Работа']); if(GRAF_REVIEWER||hasGraf(WHO)) s.push(['graf','Графика']); return s; }
 let cabTab=(()=>{ try{ return LS.getItem('tr.cab')||''; }catch(e){ return ''; } })();
 function cabView(){ const S=cabSecs(); if(!S.some(x=>x[0]===cabTab)) cabTab=S.length?S[0][0]:''; const bar=S.length>1?`<div class="seg" style="display:flex;gap:6px;margin:0 0 12px;background:var(--card);padding:4px;border-radius:14px">${S.map(([k,t])=>`<button data-cab="${k}" style="flex:1;appearance:none;border:0;padding:10px 6px;border-radius:11px;font:800 13.5px Manrope,sans-serif;cursor:pointer;${k===cabTab?'background:var(--accent-fill);color:#fff':'background:transparent;color:var(--muted)'}">${t}</button>`).join('')}</div>`:'';
-  const body=cabTab==='graf'?grafView(WHO):cabTab==='work'?workView(WHO):(TTV_READ?ttvReadView():ttvView()+linksBlock(WHO,ttvMonth)) ;
-  return bar?body.replace(/^(<div class="lt">[\s\S]*?<\/div>)/,'$1'+bar):body; }
+  const body=cabTab==='graf'?(GRAF_REVIEWER?grafMonthReport():grafView(WHO)):cabTab==='work'?workView(WHO):(TTV_READ?ttvReadView():ttvView()+linksBlock(WHO,ttvMonth)) ;
+  return bar?body.replace(/(<div class="lt">[\s\S]*?<\/div>)/,'$1'+bar):body; }
 function cabMonths(list){ const cur=mkey(TODAY); const ord=(a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return ay-by||am-bm;}; const ms=[...new Set(list.concat([cur]))].filter(Boolean).sort(ord); if(!ms.includes(ttvMonth)) ttvMonth=cur; return ms; }
 const cabChips=ms=>{ const up=PERSON?unpaidK(WHO):''; return `<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch">${ms.map(m=>`<button class="${monChip(m,ttvMonth,up)}" data-ttvm="${m}">${mname(m).split(' ')[0]}${m===up?' · не выплачен':''}</button>`).join('')}</div>`; };
 
@@ -654,12 +672,172 @@ function grafView(name){ const ms=grafMs(RAB.filter(x=>(x.kind==='графика
   ${own?'':`<div class="card" style="border-top-color:var(--accent)"><div class="lbl">Макетов за ${mname(k).toLowerCase()}</div><span class="mono">${L.reduce((s,x)=>s+x.qty,0)}</span><div class="foot"><span>по ${own?'моим':'его'} ценам <b>${fmtS(S)} ₽</b></span><span>${L.filter(x=>!/^принят/.test(x.status)).length?'<b>на проверке: '+L.filter(x=>!/^принят/.test(x.status)).length+'</b>':''}</span></div></div>`}
   ${setPay&&!own?`<div class="g pad"><div class="kv"><span>Набор макетов к игре · домашние КХЛ<br><small style="color:var(--muted)">${sets.length?(setsPlayed.length?'сыграно: '+setsPlayed.map(g=>dmy(g.date).slice(0,5)).join(', '):'сыгранных пока нет')+(sets.length>setsPlayed.length?' · впереди '+(sets.length-setsPlayed.length):'')+' · в выплату — после начисления Мельниковым':'домашних игр КХЛ в месяце нет'}</small></span><b>${setsPlayed.length} × ${fmt2(setPay)}</b></div></div>`:''}
   ${own||!PERSON?`<button class="tile" data-open="grafform:new${own?'':'|'+esc(name)}" style="background:var(--accent-fill);color:#fff;font-weight:800;padding:14px;border-radius:16px;text-align:center">Добавить макет</button>`:''}</div>
-  ${clubs.map(c=>{ const it=L.filter(x=>x.club===c); return `<div class="sec" style="margin-top:14px;font-size:15px">${esc(c||'клуб не указан')}<small>${fmtS(it.reduce((s,x)=>s+(x.price||0)*x.qty,0))} ₽</small></div><div class="g list" style="margin-top:8px">${it.map(x=>`<button class="row" data-open="grafform:${x.id}"><div class="t"><b style="white-space:normal;line-height:1.25">${esc(x.what)}</b><span>${[plu(x.qty,'штука')+' × '+(x.price==null?'цена ?':fmtS(x.price)),x.size].filter(Boolean).map(esc).join(' · ')}</span></div><div class="v">${x.price==null?'?':fmtS(x.price*x.qty)}<small>${/^принят/.test(x.status)?'принято':'на проверке'}</small></div>${chev}</button>`).join('')}</div>`; }).join('')||'<div class="note">За этот месяц макетов пока нет.</div>'}
+  ${clubs.map(c=>{ const it=L.filter(x=>x.club===c); return `<div class="sec" style="margin-top:14px;font-size:15px">${esc(c||'клуб не указан')}<small>${fmtS(it.reduce((s,x)=>s+(x.price||0)*x.qty,0))} ₽</small></div><div class="g list" style="margin-top:8px">${it.map(x=>`<button class="row" data-open="grafform:${x.id}"><div class="t"><b style="white-space:normal;line-height:1.25">${esc(x.what)}</b><span>${[plu(x.qty,'штука')+' × '+(x.price==null?'цена ?':fmtS(x.price)),x.size].filter(Boolean).map(esc).join(' · ')}</span></div><div class="v">${x.price==null?'?':fmtS(x.price*x.qty)}<small>${grafStatus(x)}</small></div>${chev}</button>`).join('')}</div>`; }).join('')||'<div class="note">За этот месяц макетов пока нет.</div>'}
   ${!PERSON?`<button class="g tile" data-open="graf:${k}" style="display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:12px"><span class="stripe" style="background:var(--accent)"></span><div style="flex:1"><b style="display:block;font-weight:800">Графика за месяц — спецификация клубу</b><span style="font-size:12.5px;color:var(--muted)">все дизайнеры${GRAF_UP>1?' · × '+x138():''} · набор к игре</span></div>${chev}</button>`:''}
   ${own?'':'<div class="note">Нажмите строку, чтобы поставить «принято».</div>'}
   ${linksBlock(name,k)}`; }
+const grafPlayedDates=k=>(DATA.grafPlayedDates||[]).filter(date=>m2k(date)===k);
+function grafDesigner(name){ return /^(Некраш|Шебельбайн)(?:\s|$)/.test(name); }
+const grafAccepted=row=>/^принят/.test(row.status);
+const grafPosted=row=>row.status==='принято · начислено';
+const grafOtherContract=row=>row.status==='принято · другой договор';
+const grafToAccrue=row=>{
+  const cents=Math.round(row.price*100);
+  return row.status==='принято'&&Number.isSafeInteger(row.qty)&&row.qty>0&&row.price>0&&
+    Math.abs(row.price*100-cents)<=0.000001&&Number.isSafeInteger(cents*row.qty);
+};
+const grafStatus=row=>grafPosted(row)?'Начислено':grafOtherContract(row)?'Принято по другому договору':grafAccepted(row)?'Принято по №28':'На проверке';
+const grafAmount=row=>row.price==null?null:Math.round(row.price*row.qty*100)/100;
+const grafSum=rows=>Math.round(rows.reduce((sum,row)=>sum+(grafAmount(row)??0),0)*100)/100;
+const grafMoney=sum=>fmtR(sum)+' ₽';
+const grafShortDate=date=>date.slice(8,10)+'.'+date.slice(5,7);
+const grafSafeLink=link=>/^https?:\/\/[^/\s]+(?:[/?#]|$)/i.test(link);
+const grafStatusError='<div class="lbl graf-notice" role="status" hidden></div>';
+let grafReportMonth='';
+function grafReportData(){
+  return RAB.filter(r=>grafDesigner(r.who)&&(r.kind==='графика'||r.kind==='ссылка'));
+}
+function grafMonthChips(months,k){
+  return `<div class="graf-months">${months.map(m=>`<button class="${monChip(m,k,'')}" data-report-month="${esc(m)}">${esc(mname(m))}</button>`).join('')}</div>`;
+}
+function grafLinks(links){
+  return links.length?`<div class="g list">${links.map(x=>`<a class="row graf-link" href="${esc(x.link)}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(x.what||'Ссылка на макеты')}</b><span>${grafShortDate(x.date)} · ${esc(lHost(x.link))}</span></div>${chev}</a>`).join('')}</div>`:'';
+}
+function grafMonthReport(){
+  const data=grafReportData();
+  const active=[...new Set(data.map(x=>m2k(x.date)).filter(Boolean))].sort(cmpK);
+  const months=[...new Set([...active,mkey(TODAY)])].sort(cmpK);
+  if(!months.includes(grafReportMonth)) grafReportMonth=active.at(-1)||mkey(TODAY);
+  const k=grafReportMonth;
+  const rows=data.filter(x=>m2k(x.date)===k).sort((a,b)=>a.date.localeCompare(b.date)||a.what.localeCompare(b.what,'ru'));
+  const work=rows.filter(x=>x.kind==='графика');
+  const designers=[...new Set(rows.map(x=>x.who).concat(Object.keys(GRAF_SET_PAY).filter(n=>grafDesigner(n)&&grafPlayedDates(k).length)))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const ready=work.filter(grafAccepted);
+  const links=rows.filter(x=>x.kind==='ссылка'&&grafSafeLink(x.link));
+  const counts=`${plu(work.length,'запись')} · ${plu(links.length,'ссылка')}`;
+  const sections=designers.map(who=>{
+    const list=work.filter(r=>r.who===who), accepted=list.filter(grafAccepted), posted=accepted.filter(grafPosted);
+    const files=links.filter(r=>r.who===who);
+    const manual=accOf(who,k).filter(a=>a.dir==='GRAPH'&&!a.src.startsWith('Расчёт приложения по договору №28-2026. Отметки_работ, ID ')&&!(/^Шебельбайн(?:\s|$)/.test(who)&&/^набор макетов к игре$/i.test(a.basis.trim())&&/календар/i.test(a.src)));
+    const setRate=GRAF_SET_PAY[who], games=setRate?grafPlayedDates(k):[];
+    return `<section class="graf-designer"><div class="sec">${esc(who)}</div><div class="g pad"><div class="kv"><span>Принято · ${plu(accepted.length,'запись')}</span><b>${grafMoney(grafSum(accepted))}</b></div>
+    ${list.length!==accepted.length?`<div class="kv"><span>На проверке · ${plu(list.length-accepted.length,'запись')}</span><b>${grafMoney(grafSum(list.filter(r=>!grafAccepted(r))))}</b></div>`:''}
+    ${list.some(r=>r.price==null)?'<div class="sub">Суммы включают только строки с указанной ценой.</div>':''}
+    ${accepted.some(grafOtherContract)?`<div class="kv"><span>По другим договорам</span><b>${grafMoney(grafSum(accepted.filter(grafOtherContract)))}</b></div>`:''}
+    ${!manual.length&&accepted.some(grafToAccrue)?`<div class="kv"><span>К начислению по №28</span><b>${grafMoney(grafSum(accepted.filter(grafToAccrue)))}</b></div>`:''}
+    ${posted.length?`<div class="kv"><span>Начислено по отчёту</span><b>${grafMoney(grafSum(posted))}</b></div>`:''}
+    ${manual.length?`<div class="kv"><span>Ранее внесено вручную по графике</span><b>${grafMoney(manual.reduce((s,a)=>s+a.sum,0))}</b></div>`:''}
+    ${games.length?`<div class="kv"><span>Набор макетов к игре<br><small>${games.length} × ${grafMoney(setRate)} · сыгранные домашние игры КХЛ · отдельный расчёт</small></span><b>${grafMoney(games.length*setRate)}</b></div>`:''}</div>
+    ${accepted.some(grafToAccrue)&&!manual.length?`<button class="tile graf-action" data-open="grafaccrue:${esc(who)}">Разнести в начисления</button>`:''}
+    ${files.length?grafLinks(files):''}
+    ${list.length?`<div class="g list">${list.map(r=>`<button class="row graf-work" data-open="grafreview:${esc(r.id)}"><div class="t"><b>${esc(r.what)}</b><span>${[grafShortDate(r.date),r.club,r.size].filter(Boolean).map(esc).join(' · ')}</span></div><div class="v">${r.price==null?'Цена не указана':grafMoney(grafAmount(r))}<small>${grafStatus(r)}</small></div>${chev}</button>`).join('')}</div>`:''}</section>`;
+  }).join('');
+  return `<div class="lt"><h1>Отчёт по графике</h1><p>${esc(mname(k))} · ${counts}</p></div>${grafMonthChips(months,k)}
+  <div class="stack"><div class="card"><div class="lbl">Принято по ценам дизайнеров</div><span class="mono">${grafMoney(grafSum(ready))}</span><div class="foot"><span>Принято <b>${ready.length} из ${work.length}</b></span><span>На проверке <b>${work.length-ready.length}</b></span></div></div>
+  ${rows.length?'<button class="g tile graf-file" data-graf-file>Скачать отчёт за месяц</button>':''}</div>
+  ${sections||'<div class="note">За этот месяц работ по графике пока нет.</div>'}`;
+}
+function grafFile(){
+  const k=grafReportMonth;
+  const all=grafReportData().filter(r=>m2k(r.date)===k).sort((a,b)=>a.who.localeCompare(b.who,'ru')||a.date.localeCompare(b.date));
+  const works=all.filter(r=>r.kind==='графика');
+  const rows=[['Дата','Дизайнер','Клуб','Работа','Размер','Количество','Цена, ₽','Сумма, ₽','Статус','Ссылка','Примечание']];
+  for(const r of all){
+    const work=r.kind==='графика';
+    rows.push([r.date,r.who,r.club,r.what,r.size,work?r.qty:'',work?(r.price??''):'',work?(grafAmount(r)??''):'',work?grafStatus(r):'Ссылка',grafSafeLink(r.link)?r.link:'',r.note]);
+  }
+  for(const who of [...new Set(works.map(r=>r.who).concat(Object.keys(GRAF_SET_PAY).filter(grafDesigner)))]){
+    const list=works.filter(r=>r.who===who);
+    if(list.length) for(const [label,part] of [['Принято, всего',list.filter(grafAccepted)],['На проверке',list.filter(r=>!grafAccepted(r))],['Принято по другим договорам',list.filter(grafOtherContract)],['Принято по №28, к сверке начислений',list.filter(grafToAccrue)],['Начислено по отчёту',list.filter(grafPosted)]]){
+      rows.push(['',who,'',label,'','','',grafSum(part)]);
+    }
+    const games=grafPlayedDates(k), rate=GRAF_SET_PAY[who];
+    if(games.length&&rate) rows.push(['',who,'','Набор макетов к игре','',''+games.length,rate,Math.round(games.length*rate*100)/100,'Сыгранные домашние игры КХЛ · отдельный расчёт']);
+  }
+  saveFile(xlsxBlob(mname(k),rows,[12,25,22,55,23,12,16,16,20,48,36]),'Отчёт_по_графике_'+kIso(k)+'.xlsx');
+}
+function grafReviewSheet(id){
+  const r=grafReportData().find(x=>x.id===id&&x.kind==='графика');
+  if(!r) return '<div class="lt"><h1>Работа не найдена</h1></div>';
+  const entries=[['Дата',grafShortDate(r.date)],['Клуб',r.club],['Размер',r.size],['Количество',String(r.qty)],['Цена за штуку',r.price==null?'Не указана':grafMoney(r.price)],['Сумма',r.price==null?'—':grafMoney(grafAmount(r))],['Примечание',r.note],['Согласование',grafStatus(r)]];
+  return `<div class="lt"><h1>${esc(r.what)}</h1><p>${esc(r.who)}</p></div><div class="g pad graf-detail">${entries.filter(pair=>pair[1]).map(([label,value])=>`<div class="kv"><span>${label}</span><b>${esc(value)}</b></div>`).join('')}
+  ${grafSafeLink(r.link)?grafLinks([r]):''}
+  ${!grafPosted(r)&&(grafAccepted(r)||r.price!=null)?`<button class="tile graf-action" data-graf-review="${esc(r.id)}">${grafAccepted(r)?'Вернуть на проверку':'Принять по договору №28'}</button>`:''}
+  ${!grafAccepted(r)&&r.price!=null?`<button class="tile g graf-file" data-graf-review="${esc(r.id)}" data-other-contract>Принять по другому договору</button>`:''}${grafStatusError}</div>`;
+}
+const grafReviewExpected=r=>({date:r.date,who:r.who,what:r.what,club:r.club,size:r.size,qty:r.qty,price:r.price,link:r.link,note:r.note,status:r.status});
+const grafAccrueExpected=r=>[r.date,r.who,r.club,r.what,r.size,r.qty,r.price,r.note,r.link];
+function grafAccrueSheet(who){
+  const rows=grafRows(who,grafReportMonth).filter(grafToAccrue);
+  if(!grafDesigner(who)||!rows.length) return '<div class="lt"><h1>Нет принятых работ для начисления</h1></div>';
+  return `<div class="lt"><h1>Начислить за графику</h1><p>${esc(who)} · ${mname(grafReportMonth)}</p></div><div class="stack" id="graf-accrue"><div class="g pad">
+  <b>Договор №28-2026 «Графика»</b><div class="sub">Выберите макеты для начисления.</div></div>
+  <div class="g list">${rows.map(r=>`<label class="row graf-work"><input type="checkbox" data-graf-pick="${esc(r.id)}"><div class="t"><b>${esc(r.what)}</b><span>${grafShortDate(r.date)} · ${esc(r.club)}</span></div><div class="v">${grafMoney(grafAmount(r))}</div></label>`).join('')}</div>
+  <button class="tile graf-action" data-graf-post="${esc(who)}" disabled>Выберите работы</button>${grafStatusError}</div>`;
+}
+function grafPicked(who){
+  const picked=new Set(Array.from(document.querySelectorAll('#graf-accrue [data-graf-pick]:checked'),el=>el.dataset.grafPick));
+  return grafRows(who,grafReportMonth).filter(r=>picked.has(r.id)&&grafToAccrue(r));
+}
+async function grafSubmit(button,request,after){
+  if(!GRAF_REVIEWER||button.disabled) return;
+  const label=button.textContent, notice=button.parentElement.querySelector('.graf-notice');
+  const checks=Array.from(document.querySelectorAll('#graf-accrue [data-graf-pick],#sheet [data-graf-review]')).filter(el=>el!==button);
+  checks.forEach(el=>el.disabled=true);
+  notice.textContent=''; notice.hidden=true; button.disabled=true; button.textContent='Сохраняю…';
+  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),30000);
+  try{
+    const response=await fetch(window.DATA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:window.KEY,base:window.BASE||'',...request}),signal:abort.signal});
+    const result=await response.json();
+    if(result.ok){ after(result); return; }
+    const errors={'403':'У вас нет права на эту операцию.','bad rows':'Проверьте выбранные работы.','bad id':'Работа не найдена.','no price':'У работы не указана цена.','bad price':'Проверьте цену и количество.','conflict':'Запись изменилась. Обновите отчёт и проверьте работу.','posted':'По этой работе уже есть начисление. Обновите отчёт.','manual accrual':'У дизайнера уже есть ручное начисление по графике за этот месяц. Сверьте его с отчётом.','closed month':'Месяц закрыт.','busy':'База занята. Попробуйте ещё раз.'};
+    notice.textContent=errors[result.error]||'База не приняла запись. Обновите отчёт.';
+    if(['conflict','posted','manual accrual','bad id'].includes(result.error)){
+      button.dataset.stale='1';
+      notice.insertAdjacentHTML('beforeend',' <button type="button" class="chip info" id="refresh">Обновить отчёт</button>');
+    }
+  }catch(err){
+    notice.textContent='Ответ из базы не получен. Проверьте связь и повторите.';
+  }finally{
+    clearTimeout(timer);
+    if(button.isConnected){ button.disabled=button.dataset.stale==='1'; button.textContent=label; checks.forEach(el=>el.disabled=button.disabled); notice.hidden=!notice.textContent; }
+  }
+}
+function grafAfterSave(button){
+  if(button.isConnected) goBack();
+  rabRedraw();
+}
+on(document,'change',e=>{
+  if(!GRAF_REVIEWER||!e.target.matches('[data-graf-pick]')) return;
+  const button=document.querySelector('[data-graf-post]'), picked=grafPicked(button.dataset.grafPost);
+  button.disabled=!picked.length; button.textContent=picked.length?'Начислить '+grafMoney(grafSum(picked)):'Выберите работы';
+});
+on(document,'click',e=>{
+  if(!GRAF_REVIEWER) return;
+  const b=e.target.closest('[data-report-month],[data-graf-file],[data-graf-review],[data-graf-post]');
+  if(!b) return;
+  if(b.hasAttribute('data-report-month')){ grafReportMonth=b.dataset.reportMonth; rabRedraw(); return; }
+  if(b.hasAttribute('data-graf-file')){ grafFile(); return; }
+  if(b.hasAttribute('data-graf-review')){
+    const r=grafReportData().find(x=>x.id===b.dataset.grafReview&&x.kind==='графика');
+    if(!r||grafPosted(r)) return;
+    const accepted=!grafAccepted(r);
+    grafSubmit(b,{action:'rab',op:'review',row:{id:r.id,accepted,expected:grafReviewExpected(r),...(accepted&&b.hasAttribute('data-other-contract')?{otherContract:true}:{})}},result=>{
+      r.status=result.status; grafAfterSave(b); toast(accepted?'Работа принята':'Работа возвращена на проверку');
+    });
+    return;
+  }
+  const who=b.dataset.grafPost,picked=grafPicked(who),amount=grafSum(picked),k=grafReportMonth;
+  if(!picked.length||!confirm(`Начислить ${grafMoney(amount)} за ${mname(k).toLowerCase()}?\n${who} · договор №28-2026 · ${plu(picked.length,'запись')}`)) return;
+  const rows=picked.map(r=>({id:r.id,expected:grafAccrueExpected(r)}));
+  grafSubmit(b,{action:'grafAccrue',month:kIso(k),contract:'28-2026',who,rows},result=>{
+    for(const r of picked) if(result.ids.includes(r.id)) r.status='принято · начислено';
+    grafAfterSave(b); toast('Начислено '+grafMoney(result.amount)); window.__refresh?.(true);
+  });
+});
 function grafFormSheet(id){ const [rid,forWho]=String(id).split('|'); const x=rid==='new'?null:RAB.find(t=>t.id===rid); if(rid!=='new'&&!x) return '<div class="lt"><h1>Строка не найдена</h1><p>список обновился</p></div>';
-  const boss=MONEY&&ROLE==='admin'; const locked=!boss&&x&&/^принят/.test(x.status); const dis=locked?'disabled':''; const who=x?x.who:(forWho||WHO);
+  if(x&&(x.kind!=='графика'||(PERSON&&x.who!==WHO))) return '<div class="lt"><h1>Нет доступа</h1></div>';
+  const boss=MONEY&&ROLE==='admin'; const locked=x&&(grafPosted(x)||grafOtherContract(x)||(!boss&&grafAccepted(x))); const dis=locked?'disabled':''; const who=x?x.who:(forWho||WHO);
   const today=`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(TODAY.getDate()).padStart(2,'0')}`; const club=x?x.club:(LS.getItem('tr.grafClub')||GRAF_CLUBS[0]);
   return `<div class="lt"><h1>${x?'Макет':'Новый макет'}</h1><p>${locked?'строка принята — правка закрыта':esc(who)+(x&&x.status?' · '+esc(x.status):'')}</p></div>
   <div class="g pad" style="display:grid;gap:10px${locked?';opacity:.55;filter:grayscale(1);pointer-events:none':''}">
@@ -669,13 +847,13 @@ function grafFormSheet(id){ const [rid,forWho]=String(id).split('|'); const x=ri
     <label><div class="lbl">Дата</div><input class="fio" id="gf-date" type="date" value="${x?x.date:today}" ${dis}></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label><div class="lbl">Сколько штук</div><input class="fio" id="gf-qty" type="number" inputmode="numeric" min="1" step="1" value="${x?x.qty:1}" ${dis}></label><label><div class="lbl">Цена за 1, ₽</div><input class="fio" id="gf-price" type="number" inputmode="decimal" min="0" step="1" placeholder="ваша цена" value="${x&&x.price!=null?x.price:''}" ${dis}></label></div>
     <label><div class="lbl">Примечание</div><input class="fio" id="gf-note" placeholder="необязательно: матч, игрок" value="${esc(x?x.note:'')}" ${dis}></label>
-    ${boss?`<label><div class="lbl">Проверка (ставит Мельников)</div><select class="fio" id="gf-status">${['','принято'].map(s=>`<option value="${s}" ${(x?x.status:'')===s?'selected':''}>${s||'на проверке'}</option>`).join('')}</select></label>`:''}
+    ${boss&&!locked?`<label><div class="lbl">Проверка</div><select class="fio" id="gf-status">${['','принято'].map(s=>`<option value="${s}" ${(x?x.status:'')===s?'selected':''}>${s?'принято по №28':'на проверке'}</option>`).join('')}</select></label>`:''}
     ${locked?'':`<button id="gf-save" data-id="${x?x.id:''}" data-who="${esc(who)}" class="tile" style="background:var(--accent-fill);color:#fff;font-weight:800;padding:13px;border-radius:14px;text-align:center">Сохранить</button>`}
     ${x&&!locked?`<button id="gf-del" data-id="${x.id}" class="tile" style="background:var(--card);color:var(--bad);font-weight:700;padding:11px;border-radius:14px;text-align:center;border:1.5px solid var(--bad)">Удалить строку</button>`:''}
   </div>`; }
 
 const grafMs=list=>{ const ord=(a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return ay-by||am-bm;}; return cabMonths(list).filter(m=>ord(m,GRAF_START)>=0); };
-function grafOwnerSheet(k){ const ms=grafMs(RAB.filter(x=>x.kind==='графика').map(x=>m2k(x.date))); if(!ms.includes(ttvMonth)) ttvMonth=ms[ms.length-1]; if(k) ttvMonth=k; k=ttvMonth; const L0=grafRows('',k); const L=L0.filter(x=>/^принят/.test(x.status)); const W=L0.filter(x=>!/^принят/.test(x.status)); const sets=khlHome(k).filter(g=>g.played); 
+function grafOwnerSheet(k){ const ms=grafMs(RAB.filter(x=>x.kind==='графика').map(x=>m2k(x.date))); if(!ms.includes(ttvMonth)) ttvMonth=ms[ms.length-1]; if(k) ttvMonth=k; k=ttvMonth; const L0=grafRows('',k).filter(x=>!grafOtherContract(x)); const L=L0.filter(x=>/^принят/.test(x.status)); const W=L0.filter(x=>!/^принят/.test(x.status)); const sets=khlHome(k).filter(g=>g.played); 
   const cl=x=>{ const f=grafClub(x); return Math.round((f!=null?f:(x.price||0)*GRAF_UP)*x.qty*100)/100; };
   const by={}; GRAF_CLUBS.forEach(c=>by[c]=0); L.forEach(x=>{ by[x.club]=(by[x.club]||0)+cl(x); }); by['Трактор']+=sets.length*GRAF_SET_CLUB;
   const tot=Object.values(by).reduce((s,v)=>s+v,0); const who=[...new Set(L0.map(x=>x.who))];
@@ -696,6 +874,7 @@ function linksBlock(name,k){ if(!linkMan(name)) return ''; const L=linkRows(name
   ${L.length?`<div class="g list" style="margin-top:8px">${L.map(x=>`<button class="row" data-open="linkform:${x.id}"><div class="t"><b style="white-space:normal;line-height:1.25">${esc(x.what||'Ссылка без подписи')}</b><span>${esc(x.date.slice(8,10)+'.'+x.date.slice(5,7))}</span></div>${chev}</button>`).join('')}</div>`:`<div class="note">${own?'Сюда прикрепляйте ссылки на готовые работы месяца: папку, видео, макеты.':'За этот месяц ссылок нет.'}</div>`}
   ${edit?`<button class="tile" data-open="linkform:new${own?'':'|'+esc(name)}" style="background:var(--card);color:var(--accent);font-weight:800;padding:14px;border-radius:16px;text-align:center;border:1.5px solid var(--accent-fill);margin-top:10px;width:100%">Добавить ссылку</button>`:''}`; }
 function linkFormSheet(id){ const [rid,forWho]=String(id).split('|'); const x=rid==='new'?null:RAB.find(t=>t.id===rid); if(rid!=='new'&&!x) return '<div class="lt"><h1>Ссылка не найдена</h1><p>список обновился</p></div>';
+  if(x&&(x.kind!=='ссылка'||(PERSON&&x.who!==WHO))) return '<div class="lt"><h1>Нет доступа</h1></div>';
   const who=x?x.who:(forWho||WHO); const today=isoD(TODAY); const [y,m]=String(ttvMonth||'').split('-').map(Number); const def=x?x.date:(!ttvMonth||ttvMonth===m2k(today)?today:isoD(new Date(y,m+1,0)));
   const hint=/^Архипов/.test(who)?'например: ролик «Раздевалка победителей» 08.11':'например: макеты к игре 12.11';
   return `<div class="lt"><h1>${x?'Ссылка':'Новая ссылка'}</h1><p>${esc(who)}</p></div>
@@ -707,7 +886,7 @@ function linkFormSheet(id){ const [rid,forWho]=String(id).split('|'); const x=ri
     <button id="lk-save" data-id="${x?x.id:''}" data-who="${esc(who)}" class="tile" style="background:var(--accent-fill);color:#fff;font-weight:800;padding:13px;border-radius:14px;text-align:center">Сохранить</button>
     ${x?`<button id="lk-del" data-id="${x.id}" class="tile" style="background:var(--card);color:var(--bad);font-weight:700;padding:11px;border-radius:14px;text-align:center;border:1.5px solid var(--bad)">Удалить ссылку</button>`:''}
   </div>`; }
-function rabRedraw(){ const v=$('#v-report'); if(v&&!v.hidden&&VIEWS.report) v.innerHTML=scrub(VIEWS.report()); const top=STACK[STACK.length-1]; if(top&&/^(graf|grafp|work)$/.test(top.split(':')[0])) renderSheet(top); }
+function rabRedraw(){ const v=$('#v-report'); if(v&&!v.hidden&&VIEWS.report) v.innerHTML=scrub(VIEWS.report()); const top=STACK[STACK.length-1]; if(top&&/^(graf|grafp|grafreport|work)$/.test(top.split(':')[0])) renderSheet(top); }
 on(document,'click',e=>{ const c=e.target.closest('[data-cab]'); if(c){ cabTab=c.dataset.cab; try{ LS.setItem('tr.cab',cabTab); }catch(err){} rabRedraw(); return; }
   const gm=e.target.closest('[data-grafm]'); if(gm){ ttvMonth=gm.dataset.grafm; renderSheet(STACK[STACK.length-1]); return; }
   const am=e.target.closest('[data-admark]'); if(am){ const key=am.dataset.admark; const k=ttvMonth; const m=adMarks(WHO,k).find(x=>x.game===key); if(m){ if(/^принят/.test(m.status)){ toast('Отметка уже принята'); return; } rabPush('delete',{id:m.id}); toast('Отметка снята'); } else { const id=(Math.random().toString(36).slice(2,10)+'00000000').slice(0,8); rabPush('save',{id,kind:'реклама',who:WHO,date:key.slice(0,10),game:key,what:'смена рекламы на медиакубе'}); toast('Отмечено. Отправляю в базу…'); } rabRedraw(); return; }
@@ -844,6 +1023,7 @@ function home(){ if(VID!=='0') return homeNew();
     <div class="grid2">
       ${nonMatchDirs().length?`<button class="g tile" data-open="other"><div class="lbl">Не по матчам</div><div class="num big" style="font-size:22px">${fmtS(nonMatchPlan())} ₽</div><div class="sub">${nonMatchDirs().map(c=>DIRS[c].name).join(', ').slice(0,40)} · план</div></button>`:''}
       ${(ROLE==='admin'||ROLE==='office')?`<button class="g tile" data-open="ttv:"><div class="lbl" style="color:var(--accent)">Трактор ТВ</div><div class="num big" style="font-size:22px">${(()=>{ const k=mkey(TODAY); const l=TTV.filter(x=>ttvK(x)===k); return plu(l.reduce((s,x)=>s+(x.units||0),0),'единица'); })()}</div><div class="sub">отчёт по дням${ttvWaiting()?' · ждут оценки: '+ttvWaiting():''}</div></button>`:''}
+      ${GRAF_REVIEWER?'<button class="g tile" data-open="grafreport"><div class="lbl">Графика</div><div class="sub">Месячный отчёт дизайнеров</div></button>':''}
       <button class="g tile docs" data-open="docs"><div class="lbl" style="color:var(--crew)">Документы</div><div class="num big" style="font-size:22px">${[...new Set(docsAll().map(d=>d.doc))].length||'—'}</div><div class="sub">реквизиты, ИП, личные, люди</div></button>
     </div>
   </div>
@@ -1397,7 +1577,7 @@ function homeNew(){
   const ch=chainOf(ksPast); const pd=new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1), pk=mkey(pd); const hasPk=monthKeys.includes(pk); const v=hasPk?vedOf(pk).T:null; const w=hasPk?payWin(pk):null; const left=v?v.bank+v.card+v.cash:0;
   const m=sum(CAL.filter(g=>mkey(g.date)===CURK)), mp=sum(played.filter(g=>mkey(g.date)===CURK)); const next=CAL.find(g=>!g.played);
   const dls=deadlines().filter(e=>e.d>=TODAY); const TL=taskList(); const on=officeNow(); const cs=cashOf(); const yEnd=new Date(TODAY.getFullYear(),11,31); const taxRes=dls.filter(e=>e.tax&&e.d<=yEnd).reduce((s,e)=>s+e.sum,0);
-  const nTodo=todo().length; const IC={src:'<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',tax:'<path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/>',office:'<path d="M4 20V6l8-3v17M12 9l8 3v8M3 20h18M8 9v0M8 13v0"/>',debts:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',ttv:'<rect x="3" y="5" width="18" height="13" rx="3"/><path d="M10.5 9.5l4 2-4 2z"/>',other:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'};
+  const nTodo=todo().length; const IC={src:'<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',tax:'<path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/>',grafreport:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/>',office:'<path d="M4 20V6l8-3v17M12 9l8 3v8M3 20h18M8 9v0M8 13v0"/>',debts:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',ttv:'<rect x="3" y="5" width="18" height="13" rx="3"/><path d="M10.5 9.5l4 2-4 2z"/>',other:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'};
   const tile=(open,lbl,sub,val)=>`<button class="row" data-open="${open}"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[open.split(':')[0]]||''}</svg></div><div class="t"><b>${lbl}</b><span>${sub}</span></div><div class="v">${val}</div>${chev}</button>`;
   return `${DEMO?'<div class="demo">Показ на вымышленных данных · ничего не сохраняется</div>':''}
   <div class="top"><div>${contourTop()}<h1>${APPNAME}</h1></div>${DEMO?'':'<button id="refresh" class="rbtn" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg></button>'}</div>
@@ -1430,6 +1610,7 @@ function homeNew(){
     ${tile('office','Фонд «Офис»','остаток на сегодня',signed(on.bal))}
     ${ROLE==='admin'&&!PERSON?'':tile('debts','Долги и авансы',plu(debtPeople().filter(x=>x.bal>0).length,'человек'),fmtS(debtTotal()))}
     ${(ROLE==='admin'||ROLE==='office')?tile('ttv:','Трактор ТВ','отчёт по дням'+(ttvWaiting()?' · ждут оценки: '+ttvWaiting():''),(()=>{ const l=TTV.filter(x=>ttvK(x)===CURK); return plu(l.reduce((s,x)=>s+(x.units||0),0),'единица'); })()):''}
+    ${GRAF_REVIEWER?tile('grafreport','Графика','месячный отчёт дизайнеров',''):''}
     ${nonMatchDirs().length?tile('other','Не по матчам','план сезона',fmtS(nonMatchPlan())):''}
     ${DEMO?'':tile('docs','Документы','реквизиты, ИП, люди',([...new Set(docsAll().map(d=>d.doc))].length||'—'))}
   </div>
@@ -1568,14 +1749,14 @@ function personGameSheet(g){ const mine=[]; g.dirs.forEach(dir=>crew(dir,g).forE
 on(document,'click',e=>{ const b=e.target.closest('[data-preview]'); if(!b) return; try{ if(b.dataset.preview) LS.setItem('tr.as',b.dataset.preview); else LS.removeItem('tr.as'); }catch(err){} const u=new URL(location.href); u.searchParams.delete('as'); location.replace(u.toString()); });
 function show(tab){ if(!(tab in VIEWS)) tab='home'; document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab)); chipsIntoView(); Object.keys(VIEWS).forEach(k=>{const v=$('#v-'+k); v.hidden=k!==tab; if(k===tab){ try{ v.innerHTML=scrub(VIEWS[k]()); }catch(err){ v.innerHTML='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Нажмите «Обновить» на главной или сообщите об ошибке.</div>'; } v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); v.scrollTop=0;}}); try{LS.setItem('tr.tab',tab);}catch(e){} }
 const STACK = window.__STACK || (window.__STACK=[]); 
-function chipsIntoView(){ try{ requestAnimationFrame(()=>document.querySelectorAll('[data-mymonth].ak,[data-open^="pm:"].ak,[data-ttvm].ak,[data-pmonth].ak,[data-paym].ak').forEach(e=>e.scrollIntoView({inline:'nearest',block:'nearest'}))); }catch(e){} } 
+function chipsIntoView(){ try{ requestAnimationFrame(()=>document.querySelectorAll('[data-mymonth].ak,[data-open^="pm:"].ak,[data-ttvm].ak,[data-report-month].ak,[data-pmonth].ak,[data-paym].ak').forEach(e=>e.scrollIntoView({inline:'nearest',block:'nearest'}))); }catch(e){} } 
 function openSheet(key,replace){ if(replace||STACK[STACK.length-1]===key) STACK[STACK.length-1]=key; else STACK.push(key); renderSheet(key); chipsIntoView(); }
 function goBack(){ STACK.pop(); if(STACK.length) renderSheet(STACK[STACK.length-1]); else $('#sheet').classList.remove('open'); }
 function renderSheet(key){ const [kind,...rest]=key.split(':'); const id=rest.join(':'); let body=''; try{
   
-  if(!MONEY){ const own=parseInt(String(id).split(':')[0],10)===myIdx(); const ok=/^(game|day|todo|tabel|tm|tp)$/.test(kind)||(PERSON&&(/^(tasks|ttv|ttvform|grafform|linkform|me)$/.test(kind)||(kind==='ttvunits'&&TTV_UNITS_EDITOR)||(/^(person|pm|parh)$/.test(kind)&&(PAY_READ||own))||(/^(contract|svet|arh|docs|docsec|doc)$/.test(kind)&&DOC_READ)));
+  if(!MONEY){ const own=parseInt(String(id).split(':')[0],10)===myIdx(); const ok=/^(game|day|todo|tabel|tm|tp)$/.test(kind)||(PERSON&&(/^(tasks|ttv|ttvform|grafform|linkform|me)$/.test(kind)||(kind==='ttvunits'&&TTV_UNITS_EDITOR)||(/^graf(report|review|accrue)$/.test(kind)&&GRAF_REVIEWER)||(/^(person|pm|parh)$/.test(kind)&&(PAY_READ||own))||(/^(contract|svet|arh|docs|docsec|doc)$/.test(kind)&&DOC_READ)));
     if(!ok) body='<div class="lt"><h1>Нет доступа</h1><p>этот экран открывается только владельцу</p></div>'; else if(kind==='me') body=myIdx()<0?'<div class="lt"><h1>Вас нет в списке людей</h1><p>сообщите Мельникову</p></div>':personSheet(myIdx()); }
-  if(body){} else if(kind==='game'){ const [iso,lg]=id.split(':'); const g=CAL_FULL.find(g=>g.iso===iso&&g.league===lg); body=MONEY?gameSheet(g):(PERSON?(g.other?otherGameSheet(g):personGameSheet(g)):plainGameSheet(g)); } else if(kind==='day') body=daySheet(id); else if(kind==='person') body=personSheet(+id); else if(kind==='month') body=monthSheet(id); else if(kind==='contract') body=(PERSON?(DOC_READ?dogSheet(id):''):contractSheet(id)); else if(kind==='svet') body=svSheet(); else if(kind==='office') body=officeSheet(); else if(kind==='arh') body=arhSheet(); else if(kind==='parh') body=personArchiveSheet(+id); else if(kind==='todo'||kind==='tabel') body=todoSheet(); else if(kind==='tp') body=tabelProject(id); else if(kind==='tm'){ const [iso,lg]=id.split(':'); curTab=iso+'|'+lg; body=tabelMatch(iso,lg); } else if(kind==='pm'){ const [pi,mk]=id.split(':'); body=personMonthSheet(+pi,mk); } else if(kind==='other') body=otherSheet(); else if(kind==='me') body=meSheet(); else if(kind==='src'&&MONEY) body=srcSheet(); else if(kind==='tasks') body=tasksSheet(); else if(kind==='mem'&&MONEY) body=meMonthSheet(id); else if(kind==='memd'&&MONEY) body=meDirSheet(id); else if(kind==='debts') body=debtsSheet(); else if(kind==='debt') body=debtPersonSheet(id); else if(kind==='debtform') body=debtFormSheet(id); else if(kind==='docs') body=docsSheet(); else if(kind==='docsec') body=docSecSheet(id); else if(kind==='doc') body=docSheet(id); else if(kind==='ttv'){ if(id) ttvMonth=id; body=ttvView(); } else if(kind==='ttvform') body=ttvFormSheet(id); else if(kind==='ttvunits'&&TTV_UNITS_EDITOR) body=ttvUnitsSheet(id); else if(kind==='grafform') body=grafFormSheet(id); else if(kind==='linkform') body=linkFormSheet(id); else if(kind==='graf'&&MONEY) body=grafOwnerSheet(id); else if(kind==='grafp'&&MONEY) body=grafView(id); else if(kind==='work'&&MONEY) body=workView(id); else if(kind==='chain'&&MONEY) body=chainSheet(); else if(kind==='tax'&&MONEY) body=taxSheet(); else if(kind==='cash'&&MONEY&&ROLE==='admin') body=cashSheet();  else if(kind==='ved'&&MONEY) body=vedSheet(id);
+  if(body){} else if(kind==='game'){ const [iso,lg]=id.split(':'); const g=CAL_FULL.find(g=>g.iso===iso&&g.league===lg); body=MONEY?gameSheet(g):(PERSON?(g.other?otherGameSheet(g):personGameSheet(g)):plainGameSheet(g)); } else if(kind==='day') body=daySheet(id); else if(kind==='person') body=personSheet(+id); else if(kind==='month') body=monthSheet(id); else if(kind==='contract') body=(PERSON?(DOC_READ?dogSheet(id):''):contractSheet(id)); else if(kind==='svet') body=svSheet(); else if(kind==='office') body=officeSheet(); else if(kind==='arh') body=arhSheet(); else if(kind==='parh') body=personArchiveSheet(+id); else if(kind==='todo'||kind==='tabel') body=todoSheet(); else if(kind==='tp') body=tabelProject(id); else if(kind==='tm'){ const [iso,lg]=id.split(':'); curTab=iso+'|'+lg; body=tabelMatch(iso,lg); } else if(kind==='pm'){ const [pi,mk]=id.split(':'); body=personMonthSheet(+pi,mk); } else if(kind==='other') body=otherSheet(); else if(kind==='me') body=meSheet(); else if(kind==='src'&&MONEY) body=srcSheet(); else if(kind==='tasks') body=tasksSheet(); else if(kind==='mem'&&MONEY) body=meMonthSheet(id); else if(kind==='memd'&&MONEY) body=meDirSheet(id); else if(kind==='debts') body=debtsSheet(); else if(kind==='debt') body=debtPersonSheet(id); else if(kind==='debtform') body=debtFormSheet(id); else if(kind==='docs') body=docsSheet(); else if(kind==='docsec') body=docSecSheet(id); else if(kind==='doc') body=docSheet(id); else if(kind==='ttv'){ if(id) ttvMonth=id; body=ttvView(); } else if(kind==='ttvform') body=ttvFormSheet(id); else if(kind==='ttvunits'&&TTV_UNITS_EDITOR) body=ttvUnitsSheet(id); else if(kind==='grafreport'&&GRAF_REVIEWER) body=grafMonthReport(); else if(kind==='grafreview'&&GRAF_REVIEWER) body=grafReviewSheet(id); else if(kind==='grafaccrue'&&GRAF_REVIEWER) body=grafAccrueSheet(id); else if(kind==='grafform') body=grafFormSheet(id); else if(kind==='linkform') body=linkFormSheet(id); else if(kind==='graf'&&MONEY) body=grafOwnerSheet(id); else if(kind==='grafp'&&MONEY) body=grafView(id); else if(kind==='work'&&MONEY) body=workView(id); else if(kind==='chain'&&MONEY) body=chainSheet(); else if(kind==='tax'&&MONEY) body=taxSheet(); else if(kind==='cash'&&MONEY&&ROLE==='admin') body=cashSheet();  else if(kind==='ved'&&MONEY) body=vedSheet(id);
   }catch(err){ body='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Данные могли обновиться. Вернитесь назад и попробуйте снова.</div>'; }
   $('#sheet-body').innerHTML=`<button class="back" id="back"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.5 1.5l-6 6 6 6"/></svg>Назад</button>`+scrub(body); $('#sheet').classList.add('open'); $('#sheet-body').scrollTop=0; if(kind==='tm') updateTabBtn(); }
 on(document,'click',e=>{ if(e.target.closest('input,select,textarea')) return; const t=e.target.closest('[data-tab],[data-open],[data-cal],[data-pmonth],[data-gocal],[data-mymonth],#back'); if(!t) return; if(t.dataset.tab&&!(t.dataset.tab in VIEWS)) return;
@@ -1652,6 +1833,7 @@ function toData(j){ const n=x=>(x===''||x==null)?0:(typeof x==='number'?x:parseF
     debts:(j['Долги']||[]).map(r=>[r['Дата']||'',r['Проект']||'Трактор',r['Человек']||'',r['Операция']||'',n(r['Сумма']),r['Форма']||'',r['Примечание']||'',r['Внёс']||'',r['Когда']||'',r['Месяц']||'']),
     adchat:(j['Реклама_чат']||[]).map(r=>[r['Дата']||'',r['Время']||'',r['Кто']||'',r['Текст']||'',r['Матч']||'',r['Реклама']||'',r['Проверено']||'']),
     roles:(j['Должности']||[]).map(r=>[r['Человек']||'',n(r['Порядок']),r['Раздел']||'',r['Заголовок']||'',r['Текст']||'']),
+    grafPlayedDates:j.grafReviewer===true?(j['Календарь']||[]).filter(r=>r['Лига']==='КХЛ'&&r['Дома/выезд']==='дома'&&r['Статус']==='сыгран').map(r=>String(r['Дата']).slice(0,10)):[],
     rab:(j['Отметки_работ']||[]).map(r=>[r['Дата']||'',r['Месяц']||'',r['Человек']||'',r['Вид']||'',r['Клуб']||'',r['Что сделано']||'',r['Размер']||'',(r['Кол-во']===''||r['Кол-во']==null)?'':n(r['Кол-во']),(r['Цена']===''||r['Цена']==null)?'':n(r['Цена']),n(r['Сумма']),r['Матч']||'',r['Примечание']||'',r['Статус']||'',r['Внёс']||'',r['Когда']||'',r['ID']||'',r['Ссылка']||'']),
     ttv:(j['Единицы_ТТВ']||[]).map(r=>[r['Дата']||'',r['Что сделано']||'',r['Где произведено']||'',r['Ссылка']||'',r['Примечание']||'',r['Месяц']||'',(r['Кол-во единиц']===''||r['Кол-во единиц']==null)?'':n(r['Кол-во единиц']),r['Монтаж']||'',r['Внёс']||'',r['ID']||'']),
     acts:(j['Акты']||[]).map(r=>[r['Дата']||'',String(r['Номер']==null?'':r['Номер']),r['Вид']||'',r['Заказчик']||'',r['Договор']||'',r['Направление']||'',r['Месяц']||'',n(r['Сумма с НДС']),r['Дата оплаты']||'',n(r['Оплачено']),r['Примечание']||'']),
@@ -1661,7 +1843,7 @@ function toData(j){ const n=x=>(x===''||x==null)?0:(typeof x==='number'?x:parseF
     payouts:(j['Выплаты']||[]).map(r=>[String(r['Месяц']||'').slice(0,7),r['Человек']||'',r['Вид']||'',n(r['Сумма']),r['Статус']||'',r['Отправлено']||'',r['Оплачено']||'',r['Примечание']||'']), klub:(j.klub||[]).map(String), hold:j.hold||{},
     svetofor:j.svetofor||[], svetoforError:j.svetoforError||'', 
     params:Object.fromEntries((j['Параметры']||[]).map(r=>[r['Параметр'],r['Значение']])), demo:!!j.demo,
-    tabelDirs:j.tabelDirs||[], tabelOps:!!j.tabelOps, opsOwner:!!j.opsOwner, ttvUnitsEditor:j.ttvUnitsEditor===true,
+    tabelDirs:j.tabelDirs||[], tabelOps:!!j.tabelOps, opsOwner:!!j.opsOwner, ttvUnitsEditor:j.ttvUnitsEditor===true, grafReviewer:j.grafReviewer===true,
     start:String(((j['Параметры']||[]).find(r=>r['Параметр']==='Начало учёта')||{})['Значение']||'2026-08'),
     docs:j.docs||[], role:j.role||'admin', who:j.who||'', today:today, generated:j.generated||'' }; }
 function fetchData(k,fresh){ const u=DATA_URL+'?k='+encodeURIComponent(k)+(BASE?'&base='+BASE:'')+(fresh?'&fresh=1':''); return fetch(u,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.error) throw new Error(j.error); if(!j.role) throw new Error('empty');  return j; }); }
