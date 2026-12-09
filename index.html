@@ -275,7 +275,7 @@ html:not([data-vid="2"]) .graf-link .t b,html:not([data-vid="2"]) .graf-months .
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "";
-const BUILD = "20261208-1026";
+const BUILD = "20261209-1037";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -1385,7 +1385,7 @@ function chainSheet(){ const ks=monthKeys.filter(k=>cmpK(k,CURK)<=0); const ch=c
 
 
 const PAYOUTS=(DATA.payouts||[]).map(r=>({k:m2k(r[0]),who:r[1],kind:r[2],sum:r[3]||0,st:String(r[4]||'').trim(),sent:r[5]||'',paid:r[6]||'',note:r[7]||''}));
-const KLUB=new Set((DATA.klub||[]).map(m2k));
+const KLUB=new Set((DATA.klubVersion===2 ? DATA.klub||[] : []).map(m2k));
 const PAY_BTN=!PREVIEW&&(ROLE==='admin'||PAY_READ);
 const PAY_BUSY=/^(запрошено|в работе|проверить|ждёт оплаты клуба|отправлено)$/;
 
@@ -1418,7 +1418,7 @@ function payBlock(name,k){ if(!PAY_BTN) return ''; const t=personTotals(name,k);
   const again=!!po&&(po.st==='нет реквизитов'||po.st==='ошибка'); 
   if(can&&again) h+=`<button class="tile" data-pay="оплата" ${at} data-sum="${bank}" style="${bs};background:var(--card);color:var(--accent);border:1.5px solid var(--accent)">Отправить снова — ${fmtS(bank)} ₽</button><div class="sub" style="white-space:normal;display:block">${po.st==='нет реквизитов'?'нажмите, когда недостающее пришло в бот':'нажмите, чтобы отправить ещё раз'}</div>`;
   else if(can) h+=`<button class="tile" data-pay="оплата" ${at} data-sum="${bank}" style="${bs};background:var(--accent-fill);color:#fff">Оплатить безналом ${fmtS(bank)} ₽</button><button class="tile" data-pay="аванс" ${at} data-sum="${bank}" style="${bs};background:var(--soft);color:var(--ink);border:0">Аванс безналом — часть суммы</button><div class="sub" style="white-space:normal;display:block">платёжка и акт уйдут в бот в течение 10 минут</div>`;
-  else if(q.bank>=1&&!busy&&!open&&!payWin(k).running) h+=`<div class="sub" style="white-space:normal;display:block">кнопка «Оплатить» появится, когда оплата клуба за ${mname(k).toLowerCase()} придёт в банк</div>`;
+  else if(q.bank>=1&&!busy&&!open&&!payWin(k).running) h+=`<div class="sub" style="white-space:normal;display:block">общая выплата за ${mname(k).toLowerCase()} открывается после сверки полной оплаты клуба. Для разовой выплаты по решению Мельникова напишите в бот «оплатить», фамилию, месяц и в конце «по решению»</div>`;
   if(ROLE==='admin'&&q.cash>=1&&!payWin(k).running&&!(hd&&hd.all)) h+=`<div data-cashbox style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label><div class="lbl">Наличными, ₽</div><input class="fio" inputmode="decimal" data-cash-sum value="${Number(q.cash).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})}"></label><label><div class="lbl">Когда выдал</div><input class="fio" type="date" data-cash-date value="${DATA.today||''}" max="${DATA.today||''}"></label><button class="tile" data-pay="выдал" ${at} style="grid-column:1/-1;font-weight:800;padding:12px;border-radius:14px;text-align:center;background:var(--accent-fill);color:#fff">Выдал наличными</button></div>`;
   return h; }
 function payReady(k){ if(!PAY_BTN||!KLUB.has(k)||payWin(k).running) return []; return payRows(k).filter(x=>payLight(x.p.name,k).c==='line'&&payBank(x.p.name,k)>=1); }
@@ -1847,7 +1847,7 @@ function toData(j){ const n=x=>(x===''||x==null)?0:(typeof x==='number'?x:parseF
     closed:(j['Закрытие']||[]).map(r=>[r['Месяц']||'',r['Человек']||'',n(r['Начислено']),n(r['Выплачено']),n(r['Зачёт']),n(r['К выплате']),r['Закрыл']||'',r['Когда']||'']),
     arh:(j['Реестр_документов']||[]).filter(r=>!/^заменён/.test(String(r['Статус']||''))).map(r=>[r['Вид']||'',String(r['Номер']==null?'':r['Номер']),r['Дата документа']||'',r['Контрагент']||'',r['Человек']||'',r['Месяц']||'',String(r['Договор']==null?'':r['Договор']),r['Подписи']||'',r['Ссылка']||'',r['Сезон']||'',n(r['Сумма'])]),
     tasks:(j['Задачи']||[]).map(r=>[n(r['Срочность']),r['Задача']||'',r['Кто']||'',r['Срок']||'',r['Статус']||'',r['Раздел']||'',r['Примечание']||'',r['Создана']||'',r['ID']||'',r['Ответ']||'']),
-    payouts:(j['Выплаты']||[]).map(r=>[String(r['Месяц']||'').slice(0,7),r['Человек']||'',r['Вид']||'',n(r['Сумма']),r['Статус']||'',r['Отправлено']||'',r['Оплачено']||'',r['Примечание']||'']), klub:(j.klub||[]).map(String), hold:j.hold||{},
+    payouts:(j['Выплаты']||[]).map(r=>[String(r['Месяц']||'').slice(0,7),r['Человек']||'',r['Вид']||'',n(r['Сумма']),r['Статус']||'',r['Отправлено']||'',r['Оплачено']||'',r['Примечание']||'']), klubVersion:Number(j.klubVersion)||0, klub:(j.klub||[]).map(String), hold:j.hold||{},
     svetofor:j.svetofor||[], svetoforError:j.svetoforError||'', 
     params:Object.fromEntries((j['Параметры']||[]).map(r=>[r['Параметр'],r['Значение']])), demo:!!j.demo,
     tabelDirs:j.tabelDirs||[], tabelOps:!!j.tabelOps, opsOwner:!!j.opsOwner, ttvUnitsEditor:j.ttvUnitsEditor===true, grafReviewer:j.grafReviewer===true,
@@ -1884,9 +1884,14 @@ function jsonp(k){ return new Promise((res,rej)=>{ const cb='cb'+Date.now(); win
   function swUpd(){ try{ if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{}); }catch(e){} }
   
   const typingNow=()=>{ const a=document.activeElement; return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'; };
-  const typingDone=()=>new Promise(res=>{ if(!typingNow()) return res(); let calm=0; const t=setInterval(()=>{ calm=typingNow()?0:calm+1; if(calm>=2){ clearInterval(t); res(); } },600); });
   
-  async function newBuild(){ try{ const h=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=/const BUILD = "([^"]+)"/.exec(h); return !!(m&&m[1]!==BUILD); }catch(e){ return false; } }
+  async function newBuild(){
+    try{
+      const answer=await fetch((BASE?'../':'')+'build.json',{cache:'no-store'});
+      const stamp=answer.ok?(await answer.json()).build:'';
+      return typeof stamp==='string' && /^\d{8}-\d{4}$/.test(stamp) && stamp!==BUILD;
+    }catch(e){return false;}
+  }
   
   function gone(){
     document.documentElement.style.visibility='hidden';
@@ -1920,26 +1925,66 @@ function jsonp(k){ return new Promise((res,rej)=>{ const cb='cb'+Date.now(); win
     }
     localStorage.setItem('tr.tabel2',JSON.stringify(keep));
   }
+  let lastPayload='', pendingWake=false, pendingObserver=null, wake=0, refreshTicket=0;
+  const edited=new Set();
+  function noteEdit(event){
+    if(event.target.matches?.('input,textarea,select,[contenteditable=true]')) edited.add(event.target);
+  }
+  document.addEventListener('input',noteEdit,true);
+  document.addEventListener('change',noteEdit,true);
+  function editing(){
+    for(const field of edited){
+      if(!field.isConnected || !field.getClientRects().length) edited.delete(field);
+    }
+    return edited.size>0 || typingNow();
+  }
+  function stopDeferred(){
+    pendingWake=false;
+    if(pendingObserver){ pendingObserver.disconnect(); pendingObserver=null; }
+  }
+  function completeDeferred(){
+    if(!pendingWake || document.hidden || editing()) return;
+    stopDeferred();
+    const n=wake, ticket=++refreshTicket;
+    current(true).then(j=>{
+      if(n!==wake || ticket!==refreshTicket || document.hidden || window.__reloading) return;
+      applyVerified(j);
+    }).catch(e=>{ if(n===wake && ticket===refreshTicket && String(e.message)==='403') gone(); });
+  }
+  function defer(){
+    if(pendingWake)return;
+    pendingWake=true;
+    pendingObserver=new MutationObserver(completeDeferred);
+    pendingObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  }
+  document.addEventListener('focusout',()=>{if(pendingWake)setTimeout(completeDeferred,0)},true);
+  function applyVerified(j){
+    if(!window.__booted || rights(j)!==lastAccess){ display(j); return; }
+    if(JSON.stringify(j)===lastPayload){stopDeferred();return;}
+    if(editing()){defer(); return;}
+    display(j);
+  }
   function display(j){
+    stopDeferred(); edited.clear(); lastPayload=JSON.stringify(j);
     try{ cleanDrafts(j); }catch(e){ try{ localStorage.removeItem('tr.tabel2'); }catch(_){} }
     lastAccess=rights(j);
     boot(toData(j));
   }
   window.__refresh=async function(fresh){
-    swUpd(); if(fresh&&await newBuild()){ window.__reloading=true; location.reload(); return true; }
-    try{ const j=await current(fresh); await typingDone(); if(!window.__reloading) display(j); return true; }
-    catch(e){ if(String(e.message)==='403') gone(); return false; }
+    const ticket=++refreshTicket;
+    swUpd(); if(fresh&&await newBuild() && !editing()){ window.__reloading=true; location.reload(); return true; }
+    try{ const j=await current(fresh); if(ticket!==refreshTicket || window.__reloading || document.hidden) return false; applyVerified(j); return true; }
+    catch(e){ if(ticket===refreshTicket && String(e.message)==='403') gone(); return false; }
   };
-  let wake=0;
-  function hideCabinet(){ wake++; document.documentElement.style.visibility='hidden'; }
+  function hideCabinet(){ wake++; refreshTicket++; stopDeferred(); document.documentElement.style.visibility='hidden'; }
   async function reopen(){
     if(document.hidden || document.documentElement.style.visibility!=='hidden') return;
-    const n=++wake;
+    const n=++wake; refreshTicket++;
     try{
       const j=await current(false);
       if(n!==wake || document.hidden || window.__reloading) return;
       document.getElementById('access-retry')?.remove();
-      if(rights(j)!==lastAccess || !window.__booted) display(j);
+      applyVerified(j);
       document.documentElement.style.visibility='';
     }catch(e){
       if(n!==wake || document.hidden) return;
