@@ -261,6 +261,412 @@ html:not([data-vid="2"]) .graf-link .t b,html:not([data-vid="2"]) .graf-months .
 .graf-detail .graf-action{margin-top:12px}
 .graf-notice{margin:10px 0;color:var(--ink);text-transform:none;letter-spacing:normal}
 .graf-notice .chip{margin-top:6px;min-height:40px}
+
+html:root {
+  --ground:#f3f3f1; --card:#fff; --ink:#151516; --muted:#6b6a65; --faint:#a5a49e;
+  --sep:#e9e9e5; --soft:#f3f3f1; --line:var(--sep); --r:22px;
+  --accent:#f04e1a; --accent-text:#b7350c; --accent-bg:#ffebe1; --accent-fill:#ba3a0c;
+  --good:#11734a; --good-bg:#ddf4e7; --warn:#914606; --warn-bg:#fff0d4;
+  --bad:#b3301d; --bad-bg:#fde5e1; --me:var(--accent);
+  --rail:#e7e7e3; --active:#fff; --hero:#18191c;
+  --shadow:0 0 0 1px #23201c09,0 2px 3px #24170405;
+  --display:Manrope,-apple-system,system-ui,sans-serif;
+  --body-text:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --ease:cubic-bezier(.18,.75,.19,1); --spring:cubic-bezier(.25,1.42,.5,1);
+}
+html[data-vid="2"] {
+  --ground:#0c0d10; --card:#191a1e; --ink:#faf9f5; --muted:#acabaa; --faint:#828388;
+  --sep:#2c2d31; --soft:#232429; --accent:#ff6a2b; --accent-text:#ff9060;
+  --accent-bg:#40271e; --accent-fill:#b8380a; --good:#7cdeab; --good-bg:#173c2c;
+  --warn:#ffd194; --warn-bg:#453520; --bad:#ff9e8d; --bad-bg:#492522;
+  --rail:#24252a; --active:#404147; --hero:#222124; --shadow:0 0 0 1px #ffffff0d;
+}
+body {font:500 15px/1.36 var(--body-text);font-variant-numeric:tabular-nums}
+html:root .lt {margin:5px 2px 18px}
+html:root .lt h1 {font:800 clamp(24px,6.6vw,30px)/1.16 var(--display);letter-spacing:-.046em;overflow-wrap:anywhere}
+.lt p {font-size:14px;letter-spacing:-.01em;line-height:1.4}
+html:root .sec {
+  margin:22px 2px 0;gap:6px;align-items:baseline;flex-wrap:wrap;
+  font:800 17px/1.25 var(--display);letter-spacing:-.035em;color:var(--ink);text-transform:none;
+}
+html:root .sec small {font:500 13px/1.4 var(--body-text);color:var(--muted);max-width:100%;letter-spacing:0}
+.stack {gap:13px}
+html:root .stack>.sec {margin-top:9px;margin-bottom:-4px}
+html:root .graf-designer .sec {margin-top:0}
+.sub,.note,.lbl {font-weight:500;line-height:1.43}
+.lbl {font-size:13.5px}
+.note {font-size:13.5px;margin:12px 3px 0}
+.g,.card,.cal,.grid2>* {min-width:0}
+html:root .g,html:root .cal {border-radius:var(--r);box-shadow:var(--shadow)}
+.pad {padding:16px}
+.grid2,.acts {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.num,.mono,.stat3 b,.kv b,.row .v,.act b {font-family:var(--display)}
+html:root .mono {font-weight:800;letter-spacing:-.045em;word-spacing:0}
+.num.big {letter-spacing:-.044em}
+.grid2 .num.big {white-space:normal;overflow-wrap:anywhere}
+.stat3 {gap:8px}
+.stat3 span {font:500 12px/1.35 var(--body-text)}
+.stat3 b {font-size:clamp(13px,3.8vw,16px);overflow-wrap:anywhere;white-space:normal}
+
+
+html:root .tabbar {
+  inset:auto 0 0;gap:0;align-items:stretch;
+  padding:7px 9px max(8px,env(safe-area-inset-bottom,0px));
+  background:var(--card);border:0;border-radius:0;box-shadow:0 -1px 0 #1d18130d,0 -6px 20px #19140d05;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html:root .tab {
+  position:relative;min-width:0;min-height:49px;justify-content:center;gap:5px;flex:1;
+  padding:0;border-radius:0;color:var(--muted);
+  font:520 clamp(10.3px,3vw,12.5px)/1.22 var(--body-text);letter-spacing:-.015em;
+}
+.tab svg {width:22px;height:22px;stroke-width:1.8}
+html:root .tab[aria-selected="true"] {color:var(--accent-text);background:transparent;box-shadow:none;font-weight:680}
+.tab[aria-selected="true"] svg {stroke-width:2.3;color:var(--accent);fill:var(--accent-bg)}
+.tab[aria-selected="true"]::before {
+  content:"";position:absolute;top:-7px;left:calc(50% - 13px);width:26px;height:3px;
+  border-radius:0 0 8px 8px;background:var(--accent);
+}
+html:root .back {font:600 15px/1.35 var(--body-text);min-height:48px;gap:8px}
+html:root .back svg {color:var(--accent-text)}
+.vsw {flex-wrap:wrap;gap:5px;margin:22px 0 0;font:500 12.5px var(--body-text)}
+html:root .vsw button.chip {flex:auto;justify-content:center;min-height:40px;padding-inline:8px;font-size:13px;border-radius:13px;background:var(--card)}
+html:root .vsw button.ak {color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.rbtn {box-shadow:var(--shadow)}
+
+
+html:root .card,html:root .hero {
+  border:0;border-radius:var(--r);padding:21px;color:#fff;box-shadow:0 2px 4px #1818150a;
+  background:radial-gradient(ellipse at 110% -10%,#a9562730,transparent 58%),var(--hero);
+}
+html[data-vid="2"] .hero,html[data-vid="2"] .card {
+  background:linear-gradient(120deg,#31251f,#221e1e 69%,#31231c);box-shadow:0 0 0 1px #60422f;
+}
+html:root .card .lbl,html:root .hero .lbl {font:510 15px/1.28 var(--body-text);color:#e4e2dc}
+html:root .card .mono {font:800 clamp(27px,8.5vw,37px)/1.2 var(--display);margin-top:5px;letter-spacing:-.048em;color:#fff;overflow-wrap:anywhere}
+html:root .card .foot,html:root .card .sub,html:root .hero .hf,html:root .card .legend {
+  font:500 13.5px/1.4 var(--body-text);color:#d1d0cd;
+}
+.card .foot {margin-top:10px;flex-wrap:wrap;gap:5px 14px}
+.card .foot span {min-width:0}
+html:root .card .foot b,html:root .card .kv b {color:#fff}
+html:root .card .kv {color:#e1e0df;border-top-color:#ffffff20}
+html:root .hero .hn {font-size:clamp(27px,8.9vw,40px);gap:8px}
+.hero .hn>span:first-child {min-width:0;white-space:normal;overflow-wrap:anywhere}
+.hero .eye {margin-left:auto}
+html:root .hero .hb i.cu {background:#ff743b}
+html:root .hero .hb span {color:#c8c7c3}
+html:root .card .bar {height:7px;background:#ffffff20}
+
+html:root .card[data-open^="ved:"] :is(.bar>i,.legend span>i) {background:var(--crew)!important}
+html:root .card[data-open^="ved:"] :is(.bar>i:nth-child(2),.legend span:nth-child(2)>i) {background:var(--club)!important}
+html:root .card[data-open^="ved:"] :is(.bar>i:nth-child(3),.legend span:nth-child(3)>i) {background:var(--me)!important}
+html:root .card[data-open^="ved:"] .foot span:last-child {color:#ffc19f;font-weight:600}
+html:root .kv {font:500 14.5px/1.4 var(--body-text);gap:9px;padding:12px 0}
+.kv b {font-weight:740;letter-spacing:-.026em}
+.kv>span:first-child {min-width:0;overflow-wrap:anywhere}
+.kv.me {color:var(--accent-text)}
+.grid2 .g {padding:14px}
+.tile-h {flex-wrap:wrap;gap:5px 10px}
+.tile-h .lbl {font-weight:550}
+.tile[data-open^="contract:"] .tile-h+div {font-family:var(--display)}
+
+
+html:root .row {gap:11px;padding:13px 15px;min-height:64px;line-height:1.3}
+html:root .row .t b {font:575 16px/1.29 var(--body-text);letter-spacing:-.021em;white-space:normal;overflow-wrap:anywhere}
+.row .t span {font-size:13.5px;line-height:1.33;margin-top:3px;letter-spacing:-.008em}
+.row .v {font-size:15px;font-weight:740;letter-spacing:-.026em}
+.row .v small {font:500 12px/1.3 var(--body-text)}
+.row .v.svn {font-size:12px;letter-spacing:0}
+.row>.chev {min-width:7px;margin-left:-3px}
+.list>.row:first-child {border-radius:var(--r) var(--r) 0 0}
+.list>.row:last-child {border-bottom-right-radius:var(--r);border-bottom-left-radius:var(--r)}
+.list>.row:only-child {border-radius:var(--r)}
+html:root .row.now {background:var(--card);box-shadow:inset 3px 0 var(--accent)}
+html:root .row.now .dateb,html:root .dateb.tk {background:var(--accent-bg);color:var(--accent-text)}
+html:root .row.now .dateb b,html:root .row.now .dateb span,html:root .dateb.tk span {color:var(--accent-text)}
+.now-list .t .when {color:var(--accent-text)}
+html:root .av,.rico {border-radius:50%;width:38px;height:38px}
+.av {font:700 13.5px/1 var(--display);position:relative;isolation:isolate;color:var(--ink)}
+.av::before {content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--card);opacity:.84}
+.rico svg {width:20px;height:20px}
+.rico,.tico {background:var(--soft)}
+.dateb {width:45px;height:46px}
+.dateb.zhl {color:var(--zhl);background:var(--zhl-bg)}
+.dateb.vhl {color:var(--vhl);background:var(--vhl-bg)}
+html:root .dateb b {font:800 17px/1 var(--display)}
+.dateb span {color:var(--ink);font:500 11px/1.1 var(--body-text)}
+html:root .chip {font:600 12px/1.22 var(--body-text);letter-spacing:-.005em;border-radius:9px;padding:5px 9px}
+html:root .chip.ak,html:root .row .t .chip.ak,.demo {color:var(--accent-text)}
+html:root .graf-link .t b {color:var(--accent-text)}
+html:root .fio {
+  min-width:0;min-height:44px;padding-block:10px;font:500 16px/1.35 var(--body-text);
+  color:var(--ink);background-color:var(--soft);border:1px solid var(--sep);border-radius:13px;
+}
+html:root .fio:focus {outline:2px solid var(--accent);outline-offset:1px}
+textarea.fio {line-height:1.45}
+.graf-action,.graf-file {min-height:46px;border-radius:15px}
+.graf-action:not(:disabled) {background:var(--ink);color:var(--ground)}
+.tile[data-preview],.tile[style*="color:var(--accent)"],.lbl[style*="color:var(--accent)"],.row .v[style*="color:var(--me)"] {color:var(--accent-text)!important}
+.list>.row[style*="background:var(--accent);color:#fff"] {background:var(--accent-bg)!important}
+.list>.row[style*="background:var(--accent);color:#fff"] :is(b,.v) {color:var(--accent-text)!important}
+.list>.row[style*="background:var(--accent);color:#fff"] .t span {color:var(--ink)!important}
+.tile[style*="background:var(--accent-fill)"] {min-height:46px;font-weight:640!important;background:var(--ink)!important;color:var(--ground)!important}
+html:root #toast {max-width:calc(100% - 32px);width:max-content;border-radius:16px;padding:13px 18px;font:550 14px/1.35 var(--body-text);text-align:center;overflow-wrap:anywhere}
+
+
+div[style*="overflow-x:auto"]:has(>button.chip),.graf-months {
+  gap:4px!important;padding:4px!important;margin-bottom:14px;border-radius:16px;
+  background:var(--rail);scrollbar-width:none;scroll-padding-inline:5px;
+}
+div[style*="overflow-x:auto"]>button.chip,.graf-months>button.chip {
+  flex:1 0 auto;justify-content:center;min-height:40px;font-size:14px;
+  padding:5px 11px;border-radius:12px;background:none;color:var(--muted);
+}
+div[style*="overflow-x:auto"]>button.chip.ak,html:root .graf-months>button.chip.ak {
+  background:var(--active);box-shadow:0 1px 4px #14161712;color:var(--ink);font-weight:650;
+}
+
+
+.svd {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.svd>span {
+  justify-content:center;gap:4px;min-width:0;min-height:45px;
+  border-radius:10px;color:var(--muted);background:var(--soft);font:650 12.5px/1.15 var(--body-text);
+}
+.svd>span>i {width:11px;height:11px}
+@supports selector(:has(i)) {
+  .svd>span:has(>i[style*="--good"]) {color:var(--good);background:var(--good-bg);background:color-mix(in srgb,var(--good-bg) 89%,var(--good))}
+  .svd>span:has(>i[style*="--warn"]) {color:var(--warn);background:var(--warn-bg)}
+  .svd>span:has(>i[style*="--bad"]) {color:var(--bad);background:var(--bad-bg)}
+  .svd>span:has(>i[style*="transparent"]) {box-shadow:inset 0 0 0 1px var(--sep);background:transparent}
+  .svd>span>i[style*="--good"] {width:11px;height:6px;background:none!important;border-radius:0;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg);margin:2px 0 3px}
+  .svd>span>i:is([style*="--bad"],[style*="--warn"]) {background:none!important;box-shadow:0 0 0 1.5px currentColor;position:relative}
+  .svd>span>i[style*="--bad"]::before {content:"!";display:block;font:800 10px/11px var(--body-text);text-align:center}
+  .svd>span>i[style*="--warn"]::before {content:"";position:absolute;left:5px;top:2px;width:3px;height:4px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:skewY(28deg)}
+}
+.svk {font-size:12.5px}
+.svi {width:10px;height:10px;margin-right:0}
+.row:has(>.svi) .t span {overflow:visible;display:block;white-space:normal;overflow-wrap:anywhere}
+
+
+.mnav {margin:0;padding:7px 10px 4px;background:var(--card);border-radius:var(--r) var(--r) 0 0}
+.mnav b {font:770 18px/1.25 var(--display);letter-spacing:-.035em;text-align:center}
+html:root .mnav button {width:44px;height:44px;box-shadow:none;flex:none}
+html:root .mnav+.cal {border-radius:0;box-shadow:none;padding:7px 13px 11px}
+.cal+.clegend {
+  margin:0;padding:12px 14px 15px;background:var(--card);border-radius:0 0 var(--r) var(--r);
+  gap:9px 16px;justify-content:center;font:520 12.5px/1.4 var(--body-text);border-top:1px solid var(--sep);
+}
+.clegend span {max-width:100%}
+.wd,.days {grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd {margin-bottom:7px}
+.wd span {font:540 13px/1.4 var(--body-text);color:var(--muted);letter-spacing:0;text-transform:capitalize}
+.day {padding:0 0 7px;border-radius:11px;aspect-ratio:auto;min-height:41px}
+.day b {font:470 15px/1.2 var(--body-text);color:var(--muted)}
+.day.has b,.day.today b {font-weight:660;color:var(--ink)}
+.day.vhl {background:var(--vhl-bg)}
+.day.vhl .d i {color:var(--vhl)}
+.day .d {position:absolute;bottom:5px;left:0;right:0;justify-content:center;gap:3px}
+.day .d i {width:6px;height:6px;opacity:1}
+.day.away .d i {background:transparent;box-shadow:inset 0 0 0 1.4px currentColor}
+.day.past.has {opacity:1}
+.day.next {box-shadow:inset 0 0 0 2px var(--accent)}
+.day.next b {color:var(--accent-text)}
+.day.today:not(.next) {box-shadow:inset 0 0 0 1.5px var(--ink)}
+.day.ev::before {width:6px;height:6px;top:4px;right:4px}
+
+@media (max-width:365px) {
+  html:root .tabbar {padding-inline:2px}
+  html:root .tab {font-size:10px}
+  html:root .row {gap:8px;padding:12px 11px}
+  html:root .row .t b {font-size:15px}
+  .row .t span,.row .v small {font-size:12.5px}
+  .row .v {font-size:13.5px}
+  html:root .card,html:root .hero {padding:16px}
+  html:root .card .mono {font-size:27px}
+  html:root .kv {font-size:13.5px;gap:6px}
+  .kv.me b {font-size:14px}
+  html:root .av,.rico {width:32px;height:32px;font-size:12.5px}
+  .dateb {width:37px;height:42px}
+  .pad {padding:13px}
+  .grid2 .g {padding:12px}
+  .sec {column-gap:5px}
+  .tile-h .chip {white-space:normal;overflow-wrap:anywhere}
+  .stat3 {gap:4px}
+  .stat3 span {font-size:11.5px}
+  html:root .mnav+.cal {padding-inline:9px}
+  .wd,.days {gap:3px 2px}
+  .svd {gap:5px}
+}
+@media (hover:hover) and (pointer:fine) {
+  button.row:hover,.mnav button:hover,.tabbar .tab:hover {background-color:color-mix(in srgb,var(--ink) 4%,transparent)}
+  button.tile:hover,button.day.has:hover {filter:brightness(.965)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .views.in>* {animation:season-enter .23s var(--ease) both}
+  .views.in>*:nth-child(n+2) {animation-delay:0s}
+  @keyframes season-enter {from{opacity:.55;transform:translateY(6px)}}
+  .sheet {transition:transform .28s var(--ease),visibility 0s linear .28s}
+  .sheet.open {transition:transform .28s var(--ease),visibility 0s}
+  button.chip,.tab,.mnav button,.rbtn {transition:background .22s ease,color .14s,transform .28s var(--spring)}
+  .tile:active,button.row:active,button.chip:active,.tab:active,.mnav button:active,.rbtn:active {transform:scale(.977)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .views.in>*,.sheet,.sheet.open,.tile,button.row,.day,.tab {animation:none;transition:none}
+  .tile:active,button.row:active,.day:active {transform:none}
+}
+
+.v3-i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.v3-top,.v3-top>div,.v3-top button,.v3-switch,.v3-head,.v3-title,.v3-ticket,.v3-brand,.v3-btn,.v3-issues,.v3-issues button,.v3-search,.v3-icon,.v3-switch button,.v3-stage .btn{display:flex;align-items:center}
+.v3-top,.v3-head,.v3-title,.v3-switch{justify-content:space-between}
+.v3-top{margin:0 -3px 12px 0;gap:4px;position:relative}
+.v3-top button,.v3-switch button,.v3-head button,.v3-stage button,.v3-m,.v3-issues button,.v3-title,.v3-filters button,.v3-btn{background:transparent;appearance:none;border:0;color:inherit;min-height:44px;padding:0;cursor:pointer;font:inherit;justify-content:center}
+.v3-top button,.v3-switch button{width:44px;border-radius:20px}
+.v3-top .v3-role{width:auto;gap:5px;font:700 13px var(--display);padding:0 10px 0 14px;position:relative;isolation:isolate;margin-left:4px}
+.v3-role:before{content:'';position:absolute;inset:4px 0;background:var(--card);border-radius:24px;z-index:-1;box-shadow:var(--shadow)}
+.v3-role .v3-i{width:14px}
+.v3-brand{gap:7px;line-height:1;font-family:var(--display);font-weight:800;letter-spacing:-.7px;font-size:19px}
+.v3-brand svg{width:39px;height:36px;margin-left:-3px}
+.v3-brand small{display:block;color:var(--muted);font:700 11.5px/1.26 var(--display);letter-spacing:.035em;margin-top:3px}
+.v3-switch{gap:4px;margin:-6px -4px 10px 0}
+.v3-switch .eyebrow{margin:0!important;letter-spacing:normal;text-transform:none;font-weight:650;font-size:14px}
+.v3-switch .eyebrow:has(.chip){padding:3px;border-radius:24px;background:var(--rail);gap:0!important}
+html:root .v3-switch .chip{box-sizing:border-box;font:700 13px/1.1 var(--display);padding:8px 13px;letter-spacing:normal;border-radius:22px;text-transform:none;color:var(--muted);background:none;min-height:34px;display:inline-flex;align-items:center}
+html:root .v3-switch .chip.ak{background:var(--active);box-shadow:0 1px 5px #1515150d;color:var(--ink)}
+.v3-switch .v3-i{width:19px}
+.v3-layout,.v3-col{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px}
+.v3-layout{margin:0 0 16px}.v3-archive,.v3-col,.v3-stage,.v3-col>section{min-width:0}
+.v3-wideonly,.v3-smallonly:empty{display:none}
+.v3-head h2,html:root .v3-archive .v3-title{color:var(--ink);font:800 18px/1.26 var(--display);letter-spacing:-.65px;text-align:left;margin:0}
+.v3-head{margin:19px 2px 10px;min-height:26px}
+.v3-col section>.v3-head:first-child{margin-top:0}
+.v3-head button{font-weight:600;font-size:14px;color:var(--accent-text);margin:-9px 0}
+html:root .g.v3-archive{padding:10px 17px 5px;border-radius:23px}
+html:root .v3-archive .v3-title{width:100%;justify-content:space-between;min-height:43px;margin-bottom:6px}
+.v3-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.v3-m{border-radius:15px;display:grid;justify-items:center;align-content:center;gap:4px;height:67px;color:var(--muted);background:var(--soft);font:700 13px/1.12 var(--display)}
+.v3-m b{font-weight:700;text-transform:capitalize}
+.v3-m .v3-i{width:22px;height:22px;stroke-width:2}
+.v3-green,.v3-icon.v3-green{color:var(--good);background:var(--good-bg)}
+.v3-yellow,.v3-icon.v3-yellow{color:var(--warn);background:var(--warn-bg)}
+.v3-red,.v3-icon.v3-red{color:var(--bad);background:var(--bad-bg)}
+.v3-cur{color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--sep)}
+.v3-issues{gap:14px;justify-content:flex-start;flex-wrap:wrap;row-gap:0;margin-top:3px}
+.v3-issues button{gap:5px;font-size:13px;font-weight:520;letter-spacing:-.24px;line-height:1.22}
+.v3-issues i{display:block;height:8px;width:8px;background:currentColor;border-radius:50%}
+.v3-issues .v3-btn.quiet{margin:0;color:var(--accent-text)}
+.v3-ticket{appearance:none;border:0;box-sizing:border-box;width:100%;gap:15px;padding:16px;text-align:left;color:var(--ink);position:relative}
+.v3-opp,.v3-date{display:grid;gap:4px}
+.v3-date{min-width:53px;padding:4px 15px 4px 0;font:800 27px/1 var(--display);letter-spacing:-1.3px;text-align:center;border-right:1.6px dashed var(--faint)}
+.v3-date small{font:650 13px/1.15 var(--display);letter-spacing:.01em;color:var(--muted);text-transform:capitalize}
+.v3-opp{flex:1;min-width:0;overflow-wrap:anywhere}
+.v3-opp b{font:800 17px/1.23 var(--display);letter-spacing:-.5px}
+.v3-opp small{font:500 14px/1.3 var(--body-text);color:var(--muted)}
+.v3-emblem{width:37px;height:41px;flex:none}
+.v3-note,.v3-stamp{font-size:14px;color:var(--muted);line-height:1.45;margin:13px 3px;overflow-wrap:anywhere}
+.v3-stamp{font-size:12px;text-align:center}
+.v3-list+.v3-list,.v3-list+.v3-archive,.v3-stage+.v3-list,.v3-form+.v3-btn,.v3-archive+.g,.v3-list+.v3-stage{margin-top:13px}
+.v3-icon{width:38px;height:38px;min-width:38px;justify-content:center;color:var(--ink);border-radius:13px;background:var(--soft)}
+.v3-row .v3-amount{font:750 14px/1.3 var(--display);letter-spacing:-.3px;font-variant-numeric:tabular-nums;max-width:48%;overflow-wrap:anywhere;text-align:right}
+html:root .row.v3-row .t b,html:root .row.v3-row .t span{display:block;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+.v3-row .t span{margin-top:3px}
+.v3-row .v3-amount+.chev{margin-left:0}
+.v3-btn{width:100%;font:750 15px/1.3 var(--display);min-height:48px;color:white;background:var(--accent-fill);border-radius:16px;padding:10px 14px;margin:12px 0}
+.v3-btn.soft{color:var(--accent-text);background:var(--accent-bg)}
+.v3-btn.quiet{background:none;color:var(--accent-text)}
+.v3-search{padding:0 15px;gap:10px;border-radius:17px;background:var(--card);box-shadow:var(--shadow);color:var(--muted);margin:10px 0 14px}
+.v3-search input,.v3-form :is(textarea,input,select){background:none;border:0;appearance:none;border-radius:12px;min-height:48px;outline-offset:3px;min-width:0;width:100%;font:400 16px/1.35 var(--body-text);color:var(--ink);box-sizing:border-box}
+.v3-form label{display:block;font:650 14px/1.33 var(--display);margin-bottom:14px}
+.v3-form :is(textarea,input,select){display:block;font-weight:500;max-width:100%;padding:12px;background:var(--soft);margin-top:6px}
+.v3-form textarea{min-height:95px;resize:vertical}
+.v3-message{line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.v3-filters{display:flex;overflow:auto;scrollbar-width:none;gap:6px;padding:0 0 13px}
+.v3-filters button{border-radius:20px;background:var(--card);font-weight:620;font-size:14px;min-height:41px;padding:7px 13px;flex:none}
+.v3-filters [aria-pressed=true]{background:var(--ink);color:var(--card)}
+#v3-results{margin-top:12px}
+.v3-stage .stat{position:relative;isolation:isolate;border-radius:var(--r);background:var(--hero);box-shadow:0 2px 4px #1818150a;overflow:hidden;padding:21px;color:#fff}
+.v3-stage .stat:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 110% -10%,#a9562730,transparent 58%)}
+.v3-stage .stat .slabel{color:#e0deda;font-size:.95rem;font-weight:510;line-height:1.28;display:block}
+.v3-stage .stat .value{display:block;font:800 clamp(1.86rem,8.5vw,2.38rem)/1.2 var(--display);letter-spacing:-.048em;word-spacing:.015em;margin:4px 0 6px;overflow-wrap:anywhere}
+.v3-stage .stat .ssub{font-size:.875rem;color:#c7c7c4}.v3-stage .stat .sbody{margin-top:16px}
+.v3-stage .stat .btn{min-height:44px;padding:10px 12px;color:#171719;background:#fff;border-radius:15px}
+.v3-stage .stat .btn.soft,.v3-stage .stat .btn.plain{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1a}
+.v3-stage .stat .btn.small{color:#fff;background:none}
+.v3-stage .stat .kv>span{color:#fff}.v3-stage .stat .muted,.v3-stage .stat small{color:#c9c9c6}
+.v3-stage .stat.horizon{--pad:21px;position:relative;padding:var(--pad) var(--pad) 14px;border-radius:25px;background:linear-gradient(112deg,#151618,#242323 90%);box-shadow:inset 0 0 0 1px #ffffff0f,0 4px 9px #2817070c}
+.horizon:before{background:radial-gradient(ellipse at 102% -15%,#75371549,transparent 50%)}
+html[data-vid="2"] .horizon{background:linear-gradient(120deg,#31251f,#221e1e 69%,#31231c);box-shadow:0 0 0 1px #60422f}
+.cash-total{text-align:left;display:block;width:100%;position:relative}
+.cash-total .slabel{color:#e4e2dc;font-size:.94rem}
+.cash-total .value{font-size:clamp(2rem,10vw,2.85rem);letter-spacing:-.052em;line-height:1.16;margin:3px 0 0;word-spacing:.045em}
+.cash-total .value::after{content:'';vertical-align:middle;display:inline-block;width:8px;height:8px;border-top:2px solid #d5d3d0;border-right:2px solid #d5d3d0;transform:rotate(45deg);margin:0 5px 5px 12px}
+.cast-note{display:block;font-size:.845rem;line-height:1.42;min-height:1.42em;margin-top:5px;color:#bcbcbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline{--pos:100%;--elev:80.95238%;position:relative;cursor:crosshair;margin:9px 3px 10px 2px;height:94px;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;outline-offset:6px;border-radius:4px}
+.timeline svg{width:100%;height:calc(100% - 23px);position:absolute;inset:0;overflow:visible}
+.tickdays{height:20px;position:absolute;inset:auto 0 0;color:#bcbab5;font:600 .72rem/1.4 var(--display);font-variant-numeric:tabular-nums}
+.tickdays b{position:absolute;transform:translateX(-50%);white-space:nowrap;font-weight:inherit}
+.tickdays b:first-child{transform:none}.tickdays b:last-child{transform:translateX(-100%);color:#edece9}
+.pin{position:absolute;left:var(--pos);top:0;width:1px;height:calc(100% - 23px);pointer-events:none}
+.pin:after{content:"";width:9px;height:9px;background:#ff753c;border-radius:50%;border:2px solid #fff3e6;position:absolute;top:var(--elev);left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #ff692e35}
+.touched .pin{background:linear-gradient(#ff834052,#ff8340a8 50%,#ff834052)}
+.cast-actions{display:flex;align-items:center;gap:8px;padding-top:1px}
+.v3-stage .stat .cast-actions .btn{flex:1;min-width:0;margin:0;padding:9px 5px;line-height:1.24;font-size:clamp(.84rem,3.8vw,.94rem);letter-spacing:-.018em;font-weight:600;min-height:44px}
+.v3-stage .stat .cast-actions .explain{color:#fff;background:#ffffff13;box-shadow:inset 0 0 0 1px #ffffff12}
+.v3-stage .stat .cast-actions .forecast{background:#ff713a;color:#1b1009;flex:1.26;gap:5px}
+.forecast .v3-i{width:17px;height:17px;flex-shrink:0;transform:rotate(-45deg)}
+.horizon.covered .cast-actions{margin-top:18px}
+@media(min-width:480px){.v3-stage .stat.horizon{--pad:24px;padding-bottom:19px}.timeline{height:112px}.cast-actions{gap:12px}}
+@media(max-width:365px){.v3-stage .stat.horizon{--pad:16px;padding-bottom:12px}.v3-stage .stat .cast-actions .btn{font-size:.80rem}.forecast .v3-i{display:none}.v3-stage .stat .cast-actions .forecast{flex:1.12}.timeline{height:82px}.cash-total .slabel{font-size:.9rem}.cast-note{font-size:.795rem}}
+
+.horizon .days-action{display:flex;align-items:center;gap:6px;position:absolute;top:calc(var(--pad) - 12px);right:calc(var(--pad) - 4px);color:#ffc19f;padding:0 6px;font-size:.81rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.days-action .v3-i{width:16px;height:16px}.days-action[data-do] .v3-i{width:14px}
+
+.v3-eye{float:right;display:flex;align-items:center;gap:6px;border:0;border-radius:20px;min-height:44px;background:var(--card);color:var(--accent-text);font-size:13px;font-weight:650;margin:0 0 7px;padding:0 12px}
+.v3-eye+.lt{clear:both}
+.v3-stage .cash-total .slabel{padding-right:91px}
+.v3-stage .cash-total .value.longnum{font-size:clamp(1.41rem,7.4vw,2.25rem)}
+.v3-stage .v3-asof{display:block;color:#ceccc6;font-size:12px;margin:3px 0 0}
+.v3-stage .v3-asof+.cast-actions,.v3-stage .cast-note+.cast-actions{margin-top:19px}
+.v3-stage .cast-note{white-space:normal;overflow-wrap:anywhere;line-height:1.32}
+.v3-stage .days-action{min-height:44px}
+.v3-stage .cast-actions .btn{display:flex;justify-content:center;align-items:center;font-family:var(--body-text)}
+.v3-stage .forecast .v3-i{stroke-width:2}
+.v3-stage .stat .ssub{display:block}
+@media (max-width:365px){
+  .v3-brand{font-size:16px;gap:4px}.v3-brand svg{width:32px}
+  .v3-top button{width:39px}.v3-top .v3-role{font-size:12px;padding:0 8px;gap:2px;margin:0}
+  .v3-stage .days-action{font-size:12px;gap:3px}
+  .v3-stage .cash-total .slabel{padding-right:74px}
+  html:root .v3-switch .chip{font-size:12px;padding:8px 9px}
+  .v3-m{font-size:12px;height:60px;border-radius:13px}
+  html:root .g.v3-archive{padding-inline:12px}
+  .v3-issues{gap:9px;row-gap:0}.v3-issues button{font-size:12px;gap:3px}
+  .v3-strip{gap:5px}.v3-ticket{gap:11px;padding:14px}
+  .v3-row .v3-amount{font-size:13px}
+  .v3-row:has(.v3-amount) .v3-icon{display:none}
+}
+@media (min-width:960px){
+  html:not([data-rot]) #app{max-width:1120px}
+  html:not([data-rot]) #app>.views{left:190px;padding:24px 23px 60px}
+  html:not([data-rot]) #app>.views:not(#v-home){max-width:800px;margin-inline:auto}
+  html:not([data-rot]) #app .tabbar{flex-direction:column;justify-content:flex-start;top:24px;bottom:auto;left:8px;width:175px;border-radius:22px;padding:10px;gap:3px}
+  html:not([data-rot]) #app .tab{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;width:100%;height:51px;gap:12px;padding:0 14px;border-radius:15px;font-size:15px}
+  html:not([data-rot]) #app .tab[aria-selected="true"]{background:var(--accent-bg)}
+  html:not([data-rot]) .tab[aria-selected="true"]::before{display:none}
+  .v3-layout{grid-template-columns:1.08fr 1fr;gap:24px}.v3-smallonly{display:none}.v3-wideonly:not(:empty){display:block}
+  .v3-col{gap:23px}
+  .v3-switch{margin-bottom:20px}.v3-top{margin-bottom:18px}
+  html:not([data-rot]) #sheet{left:auto;width:min(620px,100%);box-shadow:-10px 0 45px #12151d2e;border-left:1px solid var(--sep)}
+  html:not([data-rot]) #app:has(.sheet.open)>.views,html:not([data-rot]) #app:has(.sheet.open)>.tabbar{pointer-events:none;opacity:.62}
+}
+@media(prefers-reduced-motion:no-preference){
+ .v3-top button,.v3-m,.v3-ticket,.v3-btn,.v3-stage button,.v3-filters button,.v3-issues button{transition:transform .19s var(--spring),opacity .16s ease}
+ .v3-top button:active,.v3-m:active,.v3-ticket:active,.v3-btn:active,.v3-stage button:active,.v3-filters button:active,.v3-issues button:active{transform:scale(.966);opacity:.84}
+}
+
+
+html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;max-height:none;white-space:normal;overflow-wrap:anywhere;overflow:visible}
+
 </style></head><body>
 <div id="app">
   <div class="views in" id="v-home"></div>
@@ -281,7 +687,7 @@ html:not([data-vid="2"]) .graf-link .t b,html:not([data-vid="2"]) .graf-months .
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "rom";
-const BUILD = "20261213-1626";
+const BUILD = "20261213-1912";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -290,12 +696,12 @@ const LS = DATA.demo ? (window.__demoLS||(window.__demoLS=(()=>{ const m={}; ret
 const PARAMS=DATA.params||{}; const DEMO=!!DATA.demo;
 const parNum=k=>{ const v=PARAMS[k]; if(v===''||v==null) return 0; return typeof v==='number'?v:(parseFloat(String(v).replace(/\s/g,'').replace(',','.'))||0); }; const parObj=k=>{ try{ const o=JSON.parse(String(PARAMS[k]||'{}')); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
 const OFFICE_EXP=parNum('Офис: расход в месяц'); const PARTNER=(String(PARAMS['Остаток делится']||'').split('/')[1]||'').replace(/\d+\s*%/,'').trim()||'\u0000';  if(DEMO) document.title=PARAMS['Название приложения']||'Показ';
-const APPNAME=PARAMS['Название приложения']||'Трактор 26/27', OWNER_LBL=PARAMS['Владелец']||'ИП Мельников';
+const APPNAME=PARAMS['Название приложения']||'Трактор 26/27', OWNER_LBL=PARAMS['Владелец']||(window.BASE==='rom'?'ИП Романов':'ИП Мельников');
 
 const scrub=h=>DEMO?String(h).replace(/Трактор ТВ/g,'Клубное ТВ').replace(/«?Челмет»?/g,'вторая команда').replace(/Белые Медведицы/g,'Метеор-Леди').replace(/Белые [Мм]едведи/g,'Метеор-Юниор').replace(/ХК «Трактор»/g,'ХК «Метеор»').replace(/Трактор/g,'Метеор').replace(/ИП Мельников[а-я]*/g,'ИП Орлов').replace(/Мельников[а-я]*/g,'Владелец').replace(/ИП Романов[а-я]*/g,'второе ИП').replace(/Романов[а-я]*/g,'второе ИП'):h;
 const ROLE = DATA.role||'admin';
 
-let PREVIEW=''; try{ const q=new URLSearchParams(location.search).get('as'); if(ROLE==='admin'){ if(q){ PREVIEW=q; LS.setItem('trr.as',q); } else PREVIEW=LS.getItem('trr.as')||''; } }catch(e){}
+let PREVIEW=''; try{ const q=new URLSearchParams(location.search).get('as'); if(ROLE==='admin'&&window.BASE!=='rom'){ if(q){ PREVIEW=q; LS.setItem('trr.as',q); } else PREVIEW=LS.getItem('trr.as')||''; } }catch(e){}
 const WHO = DATA.who || PREVIEW || '';
 const PERSON = (ROLE==='person' || !!PREVIEW) && !!WHO;
 
@@ -603,7 +1009,7 @@ function ttvFormSheet(id){ const x=id==='new'?null:TTV.find(t=>t.id===id); if(id
     ${locked?'':`<button id="tv-save" data-id="${x?x.id:''}" data-expected-units="${x&&x.units!=null?x.units:''}" class="tile" style="background:var(--accent-fill);color:#fff;font-weight:800;padding:13px;border-radius:14px;text-align:center">Сохранить</button>`}
     ${x&&!locked?`<button id="tv-del" data-id="${x.id}" class="tile" style="background:var(--card);color:var(--bad);font-weight:700;padding:11px;border-radius:14px;text-align:center;border:1.5px solid var(--bad)">Удалить запись</button>`:''}
   </div>`; }
-function ttvRedraw(){ const v=$('#v-report'); if(v&&!v.hidden) v.innerHTML=scrub(VIEWS.report?VIEWS.report():ttvView()); const top=STACK[STACK.length-1]; if(top&&top.split(':')[0]==='ttv') renderSheet(top); }
+function ttvRedraw(){ const v=$('#v-report'); if(v&&!v.hidden) v.innerHTML=scrub(SeasonUI.top()+(VIEWS.report?VIEWS.report():ttvView())); const top=STACK[STACK.length-1]; if(top&&top.split(':')[0]==='ttv') renderSheet(top); }
 on(document,'click',e=>{ const m=e.target.closest('[data-ttvm]'); if(m){ ttvMonth=m.dataset.ttvm; ttvRedraw(); return; }
   const assessment=e.target.closest('#tv-units-save'); if(assessment){ saveTtvUnits(assessment); return; }
   const sv=e.target.closest('#tv-save'); if(sv){ const v=id=>($('#'+id)||{}).value||''; const title=v('tv-title').trim(); if(!title){ alert('Впишите, что сделано'); return; } const boss=!PERSON&&(ROLE==='admin'||ROLE==='office'); const isNew=!sv.dataset.id; const id=sv.dataset.id||(Math.random().toString(36).slice(2,10)+'00000000').slice(0,8);
@@ -892,7 +1298,7 @@ function linkFormSheet(id){ const [rid,forWho]=String(id).split('|'); const x=ri
     <button id="lk-save" data-id="${x?x.id:''}" data-who="${esc(who)}" class="tile" style="background:var(--accent-fill);color:#fff;font-weight:800;padding:13px;border-radius:14px;text-align:center">Сохранить</button>
     ${x?`<button id="lk-del" data-id="${x.id}" class="tile" style="background:var(--card);color:var(--bad);font-weight:700;padding:11px;border-radius:14px;text-align:center;border:1.5px solid var(--bad)">Удалить ссылку</button>`:''}
   </div>`; }
-function rabRedraw(){ const v=$('#v-report'); if(v&&!v.hidden&&VIEWS.report) v.innerHTML=scrub(VIEWS.report()); const top=STACK[STACK.length-1]; if(top&&/^(graf|grafp|grafreport|work)$/.test(top.split(':')[0])) renderSheet(top); }
+function rabRedraw(){ const v=$('#v-report'); if(v&&!v.hidden&&VIEWS.report) v.innerHTML=scrub(SeasonUI.top()+VIEWS.report()); const top=STACK[STACK.length-1]; if(top&&/^(graf|grafp|grafreport|work)$/.test(top.split(':')[0])) renderSheet(top); }
 on(document,'click',e=>{ const c=e.target.closest('[data-cab]'); if(c){ cabTab=c.dataset.cab; try{ LS.setItem('trr.cab',cabTab); }catch(err){} rabRedraw(); return; }
   const gm=e.target.closest('[data-grafm]'); if(gm){ ttvMonth=gm.dataset.grafm; renderSheet(STACK[STACK.length-1]); return; }
   const am=e.target.closest('[data-admark]'); if(am){ const key=am.dataset.admark; const k=ttvMonth; const m=adMarks(WHO,k).find(x=>x.game===key); if(m){ if(/^принят/.test(m.status)){ toast('Отметка уже принята'); return; } rabPush('delete',{id:m.id}); toast('Отметка снята'); } else { const id=(Math.random().toString(36).slice(2,10)+'00000000').slice(0,8); rabPush('save',{id,kind:'реклама',who:WHO,date:key.slice(0,10),game:key,what:'смена рекламы на медиакубе'}); toast('Отмечено. Отправляю в базу…'); } rabRedraw(); return; }
@@ -1080,7 +1486,7 @@ function svSheet(){ const s=svSum(); return `<div class="lt"><h1>Докумен�
   <div class="note" style="white-space:normal;line-height:1.35;display:block;overflow:visible">${svLegend()}</div>`; }
 function svHomeTile(){ if(DATA.svetoforError) return `<button class="g tile" data-open="svet" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span class="stripe" style="background:var(--muted)"></span><div style="flex:1"><b style="display:block;font-weight:800">Документы по договорам</b><span style="font-size:12.5px;color:var(--muted)">нет данных: ошибка расчёта</span></div>${chev}</button>`; if(!SV.length) return ''; const s=svSum(); return `<button class="g tile" data-open="svet" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span class="stripe" style="background:${s.red?'var(--bad)':s.yel?'var(--warn)':'var(--good)'}"></span><div style="flex:1"><b style="display:block;font-weight:800">Документы по договорам</b><span style="font-size:12.5px;color:var(--muted)">${s.red?plu(s.red,'месяц')+' просрочено':s.yel?plu(s.yel,'месяц')+' ждёт подписи или срока':'закрытые месяцы подписаны'}</span></div>${chev}</button>`; }
 function contracts(){
-  return `<div class="lt"><h1>Договоры</h1><p>${plu(CONTRACTS.length,'договор')} · ХК «Трактор» и другие заказчики</p></div><div class="stack">${svHomeTile()}${svAttention()}${SV.length?`<div class="note" style="margin-top:-4px;white-space:normal;line-height:1.35;display:block;overflow:visible">${svLegend()}</div>`:''}<div class="card"><div class="lbl">План сезона по всем договорам, с НДС</div><span class="mono">${fmtS(Object.values(DIRS).reduce((x,d)=>x+d.price*(1+VAT)*d.plan,0))} ₽</span><div class="foot"><span>подписано <b>${CONTRACTS.filter(c=>/^подписан/.test(c.status)).length} из ${CONTRACTS.length}</b></span></div></div>${CONTRACTS.map(c=>{
+  return `<div class="lt"><h1>Договоры</h1><p>${plu(CONTRACTS.length,'договор')} · ХК «Трактор» и другие заказчики</p></div><div class="stack">${SeasonUI.archive()}${svHomeTile()}${svAttention()}${SV.length?`<div class="note" style="margin-top:-4px;white-space:normal;line-height:1.35;display:block;overflow:visible">${svLegend()}</div>`:''}<div class="card"><div class="lbl">План сезона по всем договорам, с НДС</div><span class="mono">${fmtS(Object.values(DIRS).reduce((x,d)=>x+d.price*(1+VAT)*d.plan,0))} ₽</span><div class="foot"><span>подписано <b>${CONTRACTS.filter(c=>/^подписан/.test(c.status)).length} из ${CONTRACTS.length}</b></span></div></div>${CONTRACTS.map(c=>{
     const dirs=Object.values(DIRS).filter(d=>d.contract===c.code); const season=dirs.reduce((s,d)=>s+d.price*(1+VAT)*d.plan,0);
     return `<button class="g pad tile" data-open="contract:${c.code}"><div class="tile-h"><div class="lbl c">${c.num} · ${c.date.split('-').reverse().join('.')}</div><span class="chip ${c.status==='подписан'?'good':'warn'}">${c.status}</span></div>
     <div style="font-weight:800;font-size:16px;margin-top:6px;letter-spacing:-.02em">${c.subject}</div><div class="num big" style="font-size:22px">${fmtS(season)} ₽</div><div class="sub">план сезона с НДС${c.limit?' · лимит '+fmtS(c.limit):''}</div>${svDots(c.code)}</button>`; }).join('')}</div>`;
@@ -1141,10 +1547,10 @@ function people(){
 }
 function personSheet(i){ if(!allPeople()[i]) return '<div class="lt"><h1>Человек не найден</h1><p>список обновился</p></div>';
   const p=allPeople()[i]; const a=personGames(p.name,played); const plan=personGames(p.name,CAL);
-  return `<div class="lt"><h1>${p.name}</h1><p>${[String(p.st||'').split(/[(,;]/)[0].trim(),(p.card&&/на карту/.test(p.form||'')?'на карту '+fmtS(p.card)+' в месяц':String(p.form||'').split(/[,;:(]/)[0].replace(/≈\s*/,'').replace(/(\d) (\d{3})/g,'$1\u00a0$2').trim())].filter(x=>x&&x!=='—').join(' · ')}</p></div><div class="stack">${(()=>{const t=(()=>{ const s=personTotals(p.name); const r={total:0,paid:0,due:0,off:0}; monthKeys.forEach(k=>{ const m=personTotals(p.name,k); r.total+=Math.round(m.total||0); r.paid+=Math.round(m.paid||0); r.due+=Math.round(m.due||0); r.off+=Math.round(m.off||0); }); return Object.assign({},s,r); })();  return `<div class="card" style="border-top-color:${pcolor(i)}"><div class="lbl">Заработано с начала сезона</div><span class="mono">${fmtS(t.total)} ₽</span><div class="foot"><span>${[a.n?`за матчи <b>${fmtS(a.s)}</b> (${plu(a.n,'матч')})`:'',t.extra?`за остальную работу <b>${fmtS(t.extra)}</b>`:''].filter(Boolean).join(' · ')}</span><span>${debtBalance(p.name)>0&&!PERSON?`<b class="dbt" style="color:var(--bad);white-space:nowrap">долг ${fmtS(debtBalance(p.name))}&nbsp;₽</b>`:''}</span></div></div>
+  return `<div class="lt"><h1>${p.name}</h1><p>${[String(p.st||'').split(/[(,;]/)[0].trim(),(p.card&&/на карту/.test(p.form||'')?'на карту '+fmtS(p.card)+' в месяц':String(p.form||'').split(/[,;:(]/)[0].replace(/≈\s*/,'').replace(/(\d) (\d{3})/g,'$1\u00a0$2').trim())].filter((x,i,a)=>x&&x!=='—'&&a.findIndex(v=>v.toLowerCase()===x.toLowerCase())===i).join(' · ')}</p></div><div class="stack">${(()=>{const t=(()=>{ const s=personTotals(p.name); const r={total:0,paid:0,due:0,off:0}; monthKeys.forEach(k=>{ const m=personTotals(p.name,k); r.total+=Math.round(m.total||0); r.paid+=Math.round(m.paid||0); r.due+=Math.round(m.due||0); r.off+=Math.round(m.off||0); }); return Object.assign({},s,r); })();  return `<div class="card" style="border-top-color:${pcolor(i)}"><div class="lbl">Заработано с начала сезона</div><span class="mono">${fmtS(t.total)} ₽</span><div class="foot"><span>${[a.n?`за матчи <b>${fmtS(a.s)}</b> (${plu(a.n,'матч')})`:'',t.extra?`за остальную работу <b>${fmtS(t.extra)}</b>`:''].filter(Boolean).join(' · ')}</span><span>${debtBalance(p.name)>0&&!PERSON?`<b class="dbt" style="color:var(--bad);white-space:nowrap">долг ${fmtS(debtBalance(p.name))}&nbsp;₽</b>`:''}</span></div></div>
   <div class="g pad"><div class="kv"><span>Из этого уже выплачено</span><b>${t.paid?'− '+fmt(t.paid):fmt(0)}</b></div>${t.off?`<div class="kv"><span>${PERSON?'Удержано из выплаты':'Зачтено в счёт долга'}</span><b>− ${fmt(t.off)}</b></div>`:''}<div class="kv me"><span>${t.due>=0?'Осталось выплатить':(PERSON&&!PAY_READ?'Выплачено':'Переплата')}</span><b>${fmt(PERSON&&!PAY_READ&&t.due<0?0:Math.abs(t.due))}</b></div>${monthKeys.map(k=>({k,d:personTotals(p.name,k).due})).filter(x=>Math.abs(x.d)>=1).map(x=>{ const w=payWin(x.k); const cardP=x.d>0?Math.min(paySplit(p.name,x.k).card,x.d):0; return `<div class="kv" style="font-size:13px"><span style="color:var(--muted)">${x.d>0?'за '+mname(x.k).toLowerCase()+' · '+(w.running?'месяц ещё идёт, ':'')+payLabel(x.d,cardP,x.k,w):(PERSON&&!PAY_READ?'выплачено за ':'переплата за ')+mname(x.k).toLowerCase()}</span><b>${x.d>0?'':'− '}${fmt(Math.abs(x.d))}</b></div>`; }).join('')}${plan.s>a.s?`<div class="kv" style="color:var(--muted)"><span>Впереди по календарю, если отыграть все матчи</span><b>+ ${fmt(monthKeys.reduce((s,k2)=>{ const gs=CAL.filter(g=>mkey(g.date)===k2); return s+Math.max(0,Math.round(personGames(p.name,gs).s)-Math.round(personGames(p.name,gs.filter(g=>g.played)).s)); },0))}</b></div>`:''}</div>`;})()}</div>
   ${PERSON?'':debtSection(p.name)}
-  ${(!PERSON&&ROLE==='admin'&&PEOPLE.some(x=>x.name===p.name))?`<button class="tile" data-preview="${p.name}" style="margin-top:4px;background:var(--card);color:var(--accent);font-weight:800;padding:12px;border-radius:14px;text-align:center;border:1.5px solid var(--accent)">Показать, как видит ${p.name.split(' ')[0]}</button>`:''}
+  ${(!PERSON&&ROLE==='admin'&&window.BASE!=='rom'&&PEOPLE.some(x=>x.name===p.name))?`<button class="tile" data-preview="${p.name}" style="margin-top:4px;background:var(--card);color:var(--accent);font-weight:800;padding:12px;border-radius:14px;text-align:center;border:1.5px solid var(--accent)">Показать, как видит ${p.name.split(' ')[0]}</button>`:''}
   ${(()=>{ const html=GRAF_SET_PAY[p.name]?grafRates(p.name):RATES.filter(r=>(r.who===p.name||(PERSON&&!PAY_READ&&p.name===WHO&&rateMineC(r.who,WHO)))&&!rateExpired(r)&&!(PERSON&&r.dir==='SERIAL') ) .map(r=>{ const d=DIRS[r.dir]||{name:(DIRN[r.dir]||r.dir),unit:'игра'};  const col=d.league?`var(--${LG[d.league]})`:'var(--accent)'; const per=/^оклад/.test(r.rule)?'в месяц':/^(с \d{4}-\d\d-\d\d;\s*)?за домашний матч/.test(r.rule)?'за матч':({'игра':'за игру','матч':'за матч','единица':'за единицу','серия':'за серию','месяц':'в месяц'}[d.unit]||'за '+d.unit); const rate0=(PERSON&&cashPerson(p.name,r.dir)&&r.who!==p.name&&!/наличн/.test(r.rule||''))?Math.round(r.rate/1.07):r.rate;  return `<div class="row"><span class="stripe" style="background:${col}"></span><div class="t"><b>${posName(r.pos)}</b><span>${/за домашний матч/.test(r.rule||'')?'домашние матчи КХЛ':d.name}${!PERSON&&ruleTxt(r.rule)&&r.rule!=='каждая игра'&&!/за домашний матч/.test(r.rule||'')?' · '+pub(ruleTxt(r.rule)):''}</span></div><div class="v" style="font-weight:800;color:${col}">${rate0?fmtS(rate0):'%'}<small style="font-weight:400">${per}</small></div></div>`; }).join(''); return html?`<div class="sec">Ставки<small>за что и сколько</small></div><div class="g list" style="margin-top:10px">${html}</div>`:''; })()}
   ${roleBlocks(p.name)}
   <div class="sec">По месяцам<small>нажмите месяц</small></div><div class="g list" style="margin-top:10px">${monthKeys.map(k=>{ const gs=CAL.filter(g=>mkey(g.date)===k); const pm=personGames(p.name,gs), pp=personGames(p.name,gs.filter(g=>g.played)); const t=personTotals(p.name,k); const qc2=t.due>0?Math.min(paySplit(p.name,k).card,t.due):0; return (pm.n||t.extra||t.paid)?`<button class="row pr" data-open="pm:${i}:${k}"><div class="t"><b>${mname(k)}</b><span class="w2" style="-webkit-line-clamp:4">${pm.n?(cmpK(k,CURK)===0?'сыграно '+pp.n+' из '+plu(pm.n,'матч')+' · по\u00a0матчам '+fmtS(pp.s)+' из '+fmtS(pm.s):plu(pm.n,'матч')+(cmpK(k,CURK)>0&&!(t.paid&&t.due===0)?' · план '+fmtS(pm.s):'')):'не по матчам'}${t.paid?' · выплачено '+fmtS(t.paid):''}${t.due>0&&cmpK(k,CURK)!==0?'\u00a0· '+payLabel(t.due,qc2,k,payWin(k)):''}</span></div><div class="v">${cmpK(k,CURK)>0&&!t.total&&!t.paid?fmtS(pm.s)+'<small>впереди</small>':fmtS(t.total)+'<small>'+(t.due>0?'к выплате '+fmtS(t.due):t.due<0?(PERSON&&!PAY_READ?'выплачено':'переплата '+fmtS(-t.due)):'закрыто')+'</small>'}</div>${chev}</button>`:''; }).join('')}</div>
@@ -1196,7 +1602,7 @@ function personMonthSheet(i,k){ if(!allPeople()[i]) return '<div class="lt"><h1>
       ${offCan?`<button class="tile" data-debt-off="${p.name}" data-sum="${Math.round(offCan)}" data-month="${mname(k)}" data-mk="${k}" style="margin-top:10px;background:var(--bad);color:#fff;font-weight:800;padding:12px;border-radius:14px;text-align:center">Зачесть ${fmtS(offCan)} ₽ в счёт долга</button>`:''}
       ${payBlock(p.name,k)}
     </div></div>`; })()}
-  ${(!PERSON&&ROLE==='admin'&&PEOPLE.some(x=>x.name===p.name))?`<button class="tile" data-preview="${p.name}" style="margin-top:10px;width:100%;background:var(--card);color:var(--accent);font-weight:800;padding:12px;border-radius:14px;text-align:center;border:1.5px solid var(--accent)">Показать, как видит ${p.name.split(' ')[0]}</button>`:''}
+  ${(!PERSON&&ROLE==='admin'&&window.BASE!=='rom'&&PEOPLE.some(x=>x.name===p.name))?`<button class="tile" data-preview="${p.name}" style="margin-top:10px;width:100%;background:var(--card);color:var(--accent);font-weight:800;padding:12px;border-radius:14px;text-align:center;border:1.5px solid var(--accent)">Показать, как видит ${p.name.split(' ')[0]}</button>`:''}
   ${perGame.length?(PERSON?`<details class="g" style="margin-top:12px"><summary style="padding:13px 16px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between"><span>Выплата за каждую игру</span><span style="color:var(--muted);font-weight:400">${plu(perGame.length,'матч')} ›</span></summary>`:'<div class="sec">Выплата за каждую игру</div>'):''}<div class="${PERSON?'list':'g list'}" style="margin-top:${PERSON?0:10}px">${perGame.map(x=>`<button class="row" data-open="game:${x.g.iso}:${x.g.league}"><div class="dateb ${LG[x.g.league]}"><b>${String(x.g.date.getDate()).padStart(2,'0')}</b><span>${WD[x.g.date.getDay()]}</span></div><div class="t"><b>${x.g.title}</b><span>${x.g.league} · ${x.g.home?'дома':'выезд'} · ${x.g.played?'сыгран':'впереди'}</span></div><div class="v" style="${x.g.played?'':'color:var(--faint)'}">${fmtS(x.s)}</div>${chev}</button>`).join('')}</div>
   ${PERSON&&perGame.length?'</details>':''}
   ${perGame.length||accOf(p.name,k).length?`<div class="sec">Работа за месяц</div><div class="g list" style="margin-top:10px">${Object.values(work).map(w=>`<div class="row"><div class="t"><b>${posName(w.pos)}</b><span>${DIRS[w.dir].name} · ${w.mix?plu(w.n,'игра'):w.n+' × '+fmtR(w.rate)}${w.sub?' · подмена':''}</span></div><div class="v">${fmtS(w.sum)}</div></div>`).concat(quizPay(p.name,k)?[`<div class="row"><div class="t"><b>Квиз на домашних матчах</b><span>домашние матчи КХЛ · ${quizPay(p.name,k)/quizRate(p.name).rate} × ${fmtS(quizRate(p.name).rate)}</span></div><div class="v">${fmtS(quizPay(p.name,k))}</div></div>`]:[]).concat(accOf(p.name,k).map(a=>`<div class="row"><div class="t"><b>${accTitle(a)}</b><span>${/^квиз/i.test(a.basis||'')?(m=>m?'домашние матчи КХЛ · '+m[1]+' × '+m[2].trim():'домашние матчи КХЛ')(/(\d+)\s*×\s*([\d\s\u00a0]+)/.exec(a.basis||'')):accNote(a)}${a.status&&a.status!=='утверждено'?' · '+a.status:''}</span></div><div class="v">${a.sum?fmtS(a.sum):'?'}</div></div>`)).join('')||'<div class="row"><div class="t"><span>сыгранных матчей ещё нет</span></div></div>'}</div>`:''}
@@ -1565,7 +1971,7 @@ function freshText(){ const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String
 
 function svLegend(){ const d=(c,t)=>`<span class="svk"><i style="${c==='ring'?'background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)':'background:'+c}"></i>${t}</span>`; return `<span class="svl">${d('var(--good)','подписано')}${d('var(--warn)','ждёт')}${d('var(--bad)','просрочено')}${d('var(--muted)','месяц идёт')}${d('ring','работ не было')}</span>`; }
 function svAttention(){ const L=[]; SV.forEach(c=>(c.months||[]).forEach(r=>{ if(r.st==='red'||r.st==='yellow') L.push({c,r}); })); if(!L.length) return '';
-  L.sort((a,b)=>(a.r.st==='red'?0:1)-(b.r.st==='red'?0:1)); return `<div class="g list">${L.map(({c,r})=>`<button class="row" data-open="svet"><span class="svk"><i style="background:${r.st==='red'?'var(--bad)':'var(--warn)'}"></i></span><div class="t"><b style="white-space:normal">${c.num} · ${MONTHS_F[+r.m.slice(5,7)].toLowerCase()}</b><span>${r.note}</span></div>${chev}</button>`).join('')}</div>`; }
+  L.sort((a,b)=>(a.r.st==='red'?0:1)-(b.r.st==='red'?0:1)); return `<div class="g list">${L.map(({c,r})=>`<button class="row" data-open="svet"><span class="svk"><i style="background:${r.st==='red'?'var(--bad)':'var(--warn)'}"></i></span><div class="t"><b style="white-space:normal">${c.num} · ${MONTHS_F[+r.m.slice(5,7)-1].toLowerCase()}</b><span>${r.note}</span></div>${chev}</button>`).join('')}</div>`; }
 
 const newRid=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,9)).slice(0,16);
 function outQ(){ try{ return JSON.parse(LS.getItem('trr.outq')||'[]'); }catch(e){ return []; } }
@@ -1633,7 +2039,7 @@ on(document,'click',e=>{ const n=e.target.closest('.note,.g>.sub'); if(n) n.clas
 
 on(document,'click',e=>{ const b=e.target.closest('[data-eye]'); if(!b) return; e.stopPropagation(); e.preventDefault(); HIDE=!HIDE; try{ LS.setItem('trr.hide',HIDE?'1':'0'); }catch(err){} document.querySelectorAll('.hero [data-eye]:not(.eye),[data-eyeb]').forEach(x=>x.classList.toggle('blur',HIDE)); },true);
 
-const TASKS=(DATA.tasks||[]).map(t=>({urg:+t[0]||3,title:String(t[1]||''),who:t[2]||'',due:String(t[3]||''),status:t[4]||'открыта',sec:t[5]||'',note:t[6]||'',created:t[7]||'',id:String(t[8]||''),answer:t[9]||''})).filter(t=>t.title);
+const TASKS=(DATA.tasks||[]).map(t=>({urg:+t[0]||3,title:String(t[1]||''),who:t[2]||'',due:String(t[3]||''),status:t[4]||'открыта',sec:t[5]||'',note:t[6]||'',created:t[7]||'',id:String(t[8]||''),answer:t[9]||''})).filter(t=>t.title&&(ROLE!=='admin'||PERSON||!/мошаров|^офис(?:$|\s)/i.test(String(t.who).trim())));
 
 function taskMarks(){ try{ const m=JSON.parse(LS.getItem('trr.tdone')||'{}'); const now=Date.now(); Object.keys(m).forEach(k=>{ if(now-m[k].t>9e5) delete m[k]; }); return m; }catch(e){ return {}; } }
 (function(){ const m=taskMarks(); TASKS.forEach(t=>{ const x=m[t.id]; if(x){ t.status=x.s; if(x.a) t.answer=x.a; } }); })();
@@ -1667,7 +2073,7 @@ function srcSheet(){ const L=PAY.filter(p=>monthKeys.includes(p.k)||monthKeys.in
   const ga={}; ACC.filter(a=>monthKeys.includes(a.k)).forEach(a=>{ const k=a.src||'не указан'; (ga[k]=ga[k]||{n:0,s:0}); ga[k].n++; ga[k].s+=a.sum; });
   return `<div class="lt"><h1>Сверка учёта</h1><p>откуда взята каждая цифра · ${startWord()}</p></div><div class="stack">
   <div class="card"><div class="lbl">Выплаты без документа</div><span class="mono">${fmtS(noSum)} ₽</span><div class="foot"><span>строк <b>${no.length}</b> из ${L.length}</span><span>по выписке банка <b>${bank.n}</b></span></div></div>
-  <div class="g pad"><div class="lbl c">Платежи: источник</div>${Object.entries(g).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<div class="kv"><span>${k} · ${v.n}</span><b>${fmt(v.s)}</b></div>`).join('')}<div class="sub">выписка банка сходится с базой до копейки; остальное ждёт документов</div></div>
+  <div class="g pad"><div class="lbl c">Платежи: источник</div>${Object.entries(g).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<div class="kv"><span>${k} · ${v.n}</span><b>${fmt(v.s)}</b></div>`).join('')}<div class="sub">Здесь показаны источники записей. Сверка с банком проводится отдельно.</div></div>
   </div>
   <div class="sec">Чем закрыть<small>${no.length}</small></div><div class="g list" style="margin-top:10px">${no.map(p=>`<div class="row"><span class="tdot ${/оценка/i.test(p.src)?'warn':'bad'}"></span><div class="t"><b>${p.who||p.party}</b><span>${p.date.split('-').reverse().join('.')} · ${p.src||'не указан'} · ${srcNeed(p)}</span></div><div class="v">${fmtS(p.sum)}</div></div>`).join('')||'<div class="row"><div class="t"><b class="hd">Всё подтверждено документами</b></div></div>'}</div>
   <div class="sec">Начисления: источник</div><div class="g pad" style="margin-top:10px">${Object.entries(ga).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<div class="kv"><span>${k} · ${v.n}</span><b>${fmt(v.s)}</b></div>`).join('')}<div class="sub">начисление — это сколько человеку положено; по матчам считается из ставок и подтверждённого табеля</div></div>
@@ -1699,7 +2105,7 @@ function payView(){ const cur=mkey(TODAY); const ord=(a,b)=>{const [ay,am]=a.spl
   ${rs.length?tile(`data-payfile="${k}"`,'var(--accent)','Скачать таблицу за месяц','по людям: начислено, выплачено, остаток')+tile(`data-copy="${esc(payText(k))}"`,'var(--crew)','Скопировать текстом','тот же список одним сообщением'):''}</div>
   <div class="sec">Люди<small>${rs.length}</small></div><div class="g list" style="margin-top:10px">${rs.map(x=>`<button class="row" data-open="pm:${x.i}:${k}"><div class="t"><b>${esc(x.p.name)}</b><span>начислено ${fmtS(x.t.total)} · выплачено ${fmtS(x.t.paid)}</span>${PAY_BTN&&!payWin(k).running?(L=>`<span class="chip ${L.c}" style="display:inline-flex;margin-top:5px">${L.t}</span>`)(payLight(x.p.name,k)):''}</div><div class="v">${x.t.due>0?fmtS(x.t.due)+'<small>к выплате</small>':x.t.due<0?fmtS(-x.t.due)+'<small>переплата</small>':'<span class="chip good">закрыто</span>'}</div>${chev}</button>`).join('')||'<div class="row"><div class="t"><span>за этот месяц начислений нет</span></div></div>'}</div>
   <div class="note">Начисления по матчам считаются по подтверждённым составам (тренерская система — по календарю), остальное — по листу «Начисления». Нажмите человека — из чего сложилась сумма и какие выплаты отмечены.</div>`; }
-on(document,'click',e=>{ const m=e.target.closest('[data-paym]'); if(m){ payMonth=m.dataset.paym; const v=$('#v-pay'); if(v&&!v.hidden) v.innerHTML=scrub(payView()); return; } const b=e.target.closest('[data-payfile]'); if(b){ try{ payFile(b.dataset.payfile); }catch(err){ toast('Не удалось собрать файл'); } } });
+on(document,'click',e=>{ const m=e.target.closest('[data-paym]'); if(m){ payMonth=m.dataset.paym; const v=$('#v-pay'); if(v&&!v.hidden) v.innerHTML=scrub(SeasonUI.top()+payView()); return; } const b=e.target.closest('[data-payfile]'); if(b){ try{ payFile(b.dataset.payfile); }catch(err){ toast('Не удалось собрать файл'); } } });
 
 const ARH=(DATA.arh||[]).map(r=>({kind:r[0],num:r[1],date:String(r[2]||'').slice(0,10),party:r[3],who:r[4],month:r[5],contract:r[6],sign:String(r[7]||'').trim().toLowerCase(),link:r[8],season:r[9],sum:r[10]||0}));
 const arhNeeds=d=>!/^(счёт|счет|плат|чек|отчёт|отчет|выписк)/i.test(d.kind); 
@@ -1745,8 +2151,10 @@ function personHome(){ const i=myIdx(); const cur=mkey(TODAY); const next=CAL_AL
     <button class="g tile now" ${next?`data-gocal="${next.iso.slice(0,7)}"`:'disabled style="opacity:.6"'}><div class="lbl" style="color:var(--accent)">Следующий матч</div><div class="num big" style="font-size:22px">${next?dmy(next.date).slice(0,5):'—'}</div><div class="sub">${next?next.title+' · '+next.league+' · '+(next.home?'дома':'выезд'):'в календаре пусто'}</div></button>
     ${TAB_DIRS.size?`<button class="g tile" data-tab="tabel"><div class="lbl">Табель</div><div class="num big" style="font-size:22px">${wait||'✓'}</div><div class="sub">${wait?form(wait,'матч')+(wait===1?' ждёт':' ждут')+' состава':'все составы поданы'}</div></button>`:`${personTotals(WHO).total?`<button class="g tile" data-tab="money"><div class="lbl">За сезон</div><div class="num big" style="font-size:22px">${fmtS(personTotals(WHO).total)}</div><div class="sub">начислено всего</div></button>`:''}`}
   </div></div>
+  ${DOC_READ?SeasonUI.archive():''}
   ${DOC_READ?`<button class="g tile" data-open="arh:" style="display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:10px;width:100%"><span class="stripe" style="background:${arhWait()?'var(--warn)':'var(--good)'}"></span><div style="flex:1"><b style="display:block;font-weight:800">Документы</b><span style="font-size:12.5px;color:var(--muted)">${arhWait()?'ждут подписи: '+arhWait():'все подписаны'} · договоры и подписи</span></div>${chev}</button>`:''}
   ${(()=>{ const L=taskList(); return L.length?`<div class="sec">Мои задачи<small>${L.length}</small></div><div class="g list" style="margin:10px 0 10px">${L.map(taskRow).join('')}</div>`:''; })()}
+  ${SeasonUI.requestLink()}
   ${body}
   ${(i>=0&&(personDocs(WHO).length||personRekv(WHO).length))?`<button class="g tile" data-open="parh:${i}" style="display:flex;gap:12px;align-items:center;padding:14px 16px;margin:10px 0;width:100%"><span class="stripe" style="background:var(--crew)"></span><div style="flex:1"><b style="display:block;font-weight:800">${DOC_READ?'Мой архив и реквизиты':'Мои документы'}</b><span style="font-size:12.5px;color:var(--muted)">${[personDocs(WHO).length?plu(personDocs(WHO).length,'документ')+' в архиве':'',personRekv(WHO).length?'реквизиты':''].filter(Boolean).join(' · ')}</span></div>${chev}</button>`:''}
   ${vidSwitch()}
@@ -1755,8 +2163,8 @@ function personGameSheet(g){ const mine=[]; g.dirs.forEach(dir=>crew(dir,g).forE
   return `<div class="lt"><h1>${g.title}</h1><p>${dmy(g.date)} · ${g.league} · ${g.home?'дома':'выезд'} · ${g.played?'сыгран':'впереди'}</p></div>
   <div class="stack"><div class="card"><div class="lbl">${g.played?'Начислено за матч':'Ставка за матч'}</div><span class="mono">${fmtS(s)} ₽</span><div class="foot"><span>${mine.map(x=>DIRS[x.dir].name+' · '+x.r.pos).join(' · ')||'моих позиций в этом матче нет'}</span></div></div>
   ${g.dirs.filter(d=>DIRS[d]&&tabHas(d,g)&&tabelRows(d,g).some(r=>canFill(r,d))).map(d=>{ const f=tabelFilled(d,g); return `<button class="g tile" data-open="tm:${g.iso}:${g.league}" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span class="stripe" style="background:${f.confirmed?'var(--good)':'var(--warn)'}"></span><div style="flex:1"><b style="display:block;font-weight:800">Табель · ${DIRS[d].name}</b><span style="font-size:12.5px;color:var(--muted)">${f.confirmed?'состав подтверждён':(f.need?f.done+' из '+f.need+' фамилий вписано':'открыть')}</span></div>${chev}</button>`; }).join('')}</div>`; }
-on(document,'click',e=>{ const b=e.target.closest('[data-preview]'); if(!b) return; try{ if(b.dataset.preview) LS.setItem('trr.as',b.dataset.preview); else LS.removeItem('trr.as'); }catch(err){} const u=new URL(location.href); u.searchParams.delete('as'); location.replace(u.toString()); });
-function show(tab){ if(!(tab in VIEWS)) tab='home'; document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab)); chipsIntoView(); Object.keys(VIEWS).forEach(k=>{const v=$('#v-'+k); v.hidden=k!==tab; if(k===tab){ try{ v.innerHTML=scrub(VIEWS[k]()); }catch(err){ v.innerHTML='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Нажмите «Обновить» на главной или сообщите об ошибке.</div>'; } v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); v.scrollTop=0;}}); try{LS.setItem('trr.tab',tab);}catch(e){} }
+on(document,'click',e=>{ const b=e.target.closest('[data-preview]'); if(!b||ROLE!=='admin'||window.BASE==='rom') return; try{ if(b.dataset.preview) LS.setItem('trr.as',b.dataset.preview); else LS.removeItem('trr.as'); }catch(err){} const u=new URL(location.href); u.searchParams.delete('as'); location.replace(u.toString()); });
+function show(tab){ if(!(tab in VIEWS)) tab='home'; document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab)); chipsIntoView(); Object.keys(VIEWS).forEach(k=>{const v=$('#v-'+k); v.hidden=k!==tab; if(k===tab){ try{ v.innerHTML=scrub(SeasonUI.top()+VIEWS[k]()); }catch(err){ v.innerHTML='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Нажмите «Обновить» на главной или сообщите об ошибке.</div>'; } v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); v.scrollTop=0;}}); try{LS.setItem('trr.tab',tab);}catch(e){} }
 const STACK = window.__STACK || (window.__STACK=[]); 
 function chipsIntoView(){ try{ requestAnimationFrame(()=>document.querySelectorAll('[data-mymonth].ak,[data-open^="pm:"].ak,[data-ttvm].ak,[data-report-month].ak,[data-pmonth].ak,[data-paym].ak').forEach(e=>e.scrollIntoView({inline:'nearest',block:'nearest'}))); }catch(e){} } 
 function openSheet(key,replace){ if(replace||STACK[STACK.length-1]===key) STACK[STACK.length-1]=key; else STACK.push(key); renderSheet(key); chipsIntoView(); }
@@ -1811,11 +2219,13 @@ function renderSheet(key){ const [kind,...rest]=key.split(':'); const id=rest.jo
   closeScenario();
   if(kind==='scenario') body=scenarioAllowed(id)?'<div id="scenario-box"></div>':'<div class="lt"><h1>Нет доступа</h1></div>';
   
-  if(!MONEY){ const own=parseInt(String(id).split(':')[0],10)===myIdx(); const ok=/^(game|day|todo|tabel|tm|tp)$/.test(kind)||(PERSON&&(/^(tasks|ttv|ttvform|grafform|linkform|me)$/.test(kind)||(kind==='ttvunits'&&TTV_UNITS_EDITOR)||(/^graf(report|review|accrue)$/.test(kind)&&GRAF_REVIEWER)||(/^(person|pm|parh)$/.test(kind)&&(PAY_READ||own))||(/^(contract|svet|arh|docs|docsec|doc)$/.test(kind)&&DOC_READ)));
+  if(kind.startsWith('v3'))body=SeasonUI.screen(kind,id);
+  else if(!MONEY){ const own=parseInt(String(id).split(':')[0],10)===myIdx(); const ok=/^(game|day|todo|tabel|tm|tp)$/.test(kind)||(PERSON&&(/^(tasks|ttv|ttvform|grafform|linkform|me)$/.test(kind)||(kind==='ttvunits'&&TTV_UNITS_EDITOR)||(/^graf(report|review|accrue)$/.test(kind)&&GRAF_REVIEWER)||(/^(person|pm|parh)$/.test(kind)&&(PAY_READ||own))||(/^(contract|svet|arh|docs|docsec|doc)$/.test(kind)&&DOC_READ)));
     if(!ok) body='<div class="lt"><h1>Нет доступа</h1><p>этот экран открывается только владельцу</p></div>'; else if(kind==='me') body=myIdx()<0?'<div class="lt"><h1>Вас нет в списке людей</h1><p>сообщите Мельникову</p></div>':personSheet(myIdx()); }
   if(body){} else if(kind==='game'){ const [iso,lg]=id.split(':'); const g=CAL_FULL.find(g=>g.iso===iso&&g.league===lg); body=MONEY?gameSheet(g):(PERSON?(g.other?otherGameSheet(g):personGameSheet(g)):plainGameSheet(g)); } else if(kind==='day') body=daySheet(id); else if(kind==='person') body=personSheet(+id); else if(kind==='month') body=monthSheet(id); else if(kind==='contract') body=(PERSON?(DOC_READ?dogSheet(id):''):contractSheet(id)); else if(kind==='svet') body=svSheet(); else if(kind==='office') body=officeSheet(); else if(kind==='arh') body=arhSheet(); else if(kind==='parh') body=personArchiveSheet(+id); else if(kind==='todo'||kind==='tabel') body=todoSheet(); else if(kind==='tp') body=tabelProject(id); else if(kind==='tm'){ const [iso,lg]=id.split(':'); curTab=iso+'|'+lg; body=tabelMatch(iso,lg); } else if(kind==='pm'){ const [pi,mk]=id.split(':'); body=personMonthSheet(+pi,mk); } else if(kind==='other') body=otherSheet(); else if(kind==='me') body=meSheet(); else if(kind==='src'&&MONEY) body=srcSheet(); else if(kind==='tasks') body=tasksSheet(); else if(kind==='mem'&&MONEY) body=meMonthSheet(id); else if(kind==='memd'&&MONEY) body=meDirSheet(id); else if(kind==='debts') body=debtsSheet(); else if(kind==='debt') body=debtPersonSheet(id); else if(kind==='debtform') body=debtFormSheet(id); else if(kind==='docs') body=docsSheet(); else if(kind==='docsec') body=docSecSheet(id); else if(kind==='doc') body=docSheet(id); else if(kind==='ttv'){ if(id) ttvMonth=id; body=ttvView(); } else if(kind==='ttvform') body=ttvFormSheet(id); else if(kind==='ttvunits'&&TTV_UNITS_EDITOR) body=ttvUnitsSheet(id); else if(kind==='grafreport'&&GRAF_REVIEWER) body=grafMonthReport(); else if(kind==='grafreview'&&GRAF_REVIEWER) body=grafReviewSheet(id); else if(kind==='grafaccrue'&&GRAF_REVIEWER) body=grafAccrueSheet(id); else if(kind==='grafform') body=grafFormSheet(id); else if(kind==='linkform') body=linkFormSheet(id); else if(kind==='graf'&&MONEY) body=grafOwnerSheet(id); else if(kind==='grafp'&&MONEY) body=grafView(id); else if(kind==='work'&&MONEY) body=workView(id); else if(kind==='chain'&&MONEY) body=chainSheet(); else if(kind==='tax'&&MONEY) body=taxSheet(); else if(kind==='cash'&&MONEY&&ROLE==='admin') body=cashSheet();  else if(kind==='ved'&&MONEY) body=vedSheet(id);
   }catch(err){ body='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Данные могли обновиться. Вернитесь назад и попробуйте снова.</div>'; }
   $('#sheet-body').innerHTML=`<button class="back" id="back"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.5 1.5l-6 6 6 6"/></svg>Назад</button>`+scrub(body); $('#sheet').classList.add('open'); $('#sheet-body').scrollTop=0; if(kind==='tm') updateTabBtn();
+  if(kind==='v3find') $('#v3-query')?.focus({preventScroll:true});
   if(kind==='scenario' && scenarioAllowed(id)){
     $('#sheet-body').classList.add('scenario-view');
     loadScenario($('#scenario-box'),id);
@@ -1823,9 +2233,9 @@ function renderSheet(key){ const [kind,...rest]=key.split(':'); const id=rest.jo
 }
 on(document,'click',e=>{ if(e.target.closest('input,select,textarea')) return; const t=e.target.closest('[data-tab],[data-open],[data-cal],[data-pmonth],[data-gocal],[data-mymonth],#back'); if(!t) return; if(t.dataset.tab&&!(t.dataset.tab in VIEWS)) return;
   if(t.dataset.gocal){ const [y,m]=t.dataset.gocal.split('-').map(Number); calMonth=window.__calMonth=new Date(y,m-1,1); STACK.length=0; $('#sheet').classList.remove('open'); show('cal'); return; }
-  if(t.dataset.mymonth){ myMonth=t.dataset.mymonth; try{LS.setItem('trr.myMonth',myMonth);}catch(e){} $('#v-home').innerHTML=scrub(personHome()); return; }
-  if(t.id==='back'){goBack();return;} if(t.dataset.cal){ calMonth=window.__calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(+t.dataset.cal),1); $('#v-cal').innerHTML=scrub(calView()); return; }
-  if(t.dataset.pmonth){ peopleMonth=t.dataset.pmonth; try{LS.setItem('trr.peopleMonth',peopleMonth);}catch(e){} $('#v-people').innerHTML=scrub(people()); return; } if(t.dataset.open){openSheet(t.dataset.open);return;} if(t.dataset.tab){STACK.length=0;$('#sheet').classList.remove('open');show(t.dataset.tab);} });
+  if(t.dataset.mymonth){ myMonth=t.dataset.mymonth; try{LS.setItem('trr.myMonth',myMonth);}catch(e){} $('#v-home').innerHTML=scrub(SeasonUI.top()+personHome()); return; }
+  if(t.id==='back'){goBack();return;} if(t.dataset.cal){ calMonth=window.__calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(+t.dataset.cal),1); $('#v-cal').innerHTML=scrub(SeasonUI.top()+calView()); return; }
+  if(t.dataset.pmonth){ peopleMonth=t.dataset.pmonth; try{LS.setItem('trr.peopleMonth',peopleMonth);}catch(e){} $('#v-people').innerHTML=scrub(SeasonUI.top()+people()); return; } if(t.dataset.open){openSheet(t.dataset.open);return;} if(t.dataset.tab){STACK.length=0;$('#sheet').classList.remove('open');show(t.dataset.tab);} });
 let curTab=null;
 on(document,'click',e=>{ if(e.target.closest('#refresh')&&window.__refresh){ e.target.closest('#refresh').textContent='…'; window.__refresh(true); } });
 function toast(msg){ let el=document.getElementById('toast'); if(!el){ el=document.createElement('div'); el.id='toast'; ($('#app')||document.body).appendChild(el); } el.textContent=msg; el.className='on'; clearTimeout(el._t); el._t=setTimeout(()=>{el.className='';},1400); }
@@ -1858,6 +2268,437 @@ on(document,'click',e=>{ const b=e.target.closest('#df-save'); if(b){ const v=id
     const mkIso=mk?(()=>{const [y,m]=mk.split('-').map(Number); return y+'-'+String(m+1).padStart(2,'0');})():''; if(!confirm(`Зачесть ${fmtS(sum)} ₽ из выплаты ${who} за ${month}?`)) return; saveDebt({date:DATA.today||'',project:'Трактор',who,op:'зачёт',sum,form:'',note:'из выплаты за '+month,month:mkIso},z).then(ok=>{ if(ok) window.__rerender&&window.__rerender(); }); } });
 
 let sx=0, sy=0; on($('#sheet'),'touchstart',e=>{ sx=e.target.closest('input,select,textarea,summary')?null:e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true}); on($('#sheet'),'touchend',e=>{ if(sx===null) return; let dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; const r=document.documentElement.dataset.rot; if(r==='90'){ [dx,dy]=[-dy,dx]; } else if(r==='270'){ [dx,dy]=[dy,-dx]; } dy=Math.abs(dy); if(dx>100&&dy<70&&dx>dy*1.5) goBack(); },{passive:true});
+
+
+const SeasonUI=(()=>{
+ const owner=ROLE==='admin'&&!PERSON&&!PREVIEW&&!WHO;
+ const docs=owner||DOC_READ, payroll=owner||PAY_READ, search=docs||payroll;
+ const ownWorker=PERSON&&ROLE==='person'&&!PREVIEW&&!DEMO&&myIdx()>=0;
+ const pm=new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1),pk=mkey(pm),previous=monthKeys.includes(pk);
+ const dateIso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const now=dateIso(TODAY),ym=now.slice(0,7),day=TODAY.getDate(),end=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate();
+ const when=d=>d+' '+MONTHS_G[TODAY.getMonth()];
+ const asNum=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString('ru-RU',{maximumFractionDigits:2}).replace(/\s/g,' ')+' ₽':'—';
+ const cash=n=>HIDE?'•••• ₽':asNum(n);
+const paths={refresh:'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
+ home:'M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z',
+ calendar:'M6 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M7 3v4m10-4v4M7 5h10M3 10h18M7 14h2m4 0h3m-9 3h2',
+ doc:'M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4',
+ file:'M6 4h8l6 6v10H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm7 0v7h7',
+ people:'M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M9 4a3.5 3.5 0 1 0 .01 0M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v1',
+ person:'M12 3a4 4 0 1 0 .01 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+ wallet:'M20 9V7H5c-3.5 0-3.5-4 0-4h13v4M2.5 5v13a2 2 0 0 0 2 2H20v-4M22 11h-5a2.5 2.5 0 0 0 0 5h5ZM17.5 13.5h.2',
+ clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
+ check:'m5 12 5 5L20 6',close:'M6 6l12 12M6 18 18 6',more:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',down:'m6 9 6 6 6-6',
+ search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',plus:'M12 5v14M5 12h14',minus:'M5 12h14',
+ edit:'M3 21l1-5L16 4q2-2 4 0t0 4L8 20ZM14 6l4 4M13 21h8',
+ card:'M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM2 9h20M6 15h4',
+ bank:'m2 9 10-6 10 6ZM6 12v6m6-6v6m6-6v6M3 21h18',
+ shield:'M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5L12 2ZM8 11l3 3 5-6',
+ briefcase:'M3 7h18v13H3ZM9 7V4h6v3m-12 5q9 3 18 0m-9 1v2',box:'M2 4h20v5H2Zm2 5v11h16V9M9 13h6',
+ chart:'M3 5v15h18M6 15l4-5 4 2 6-7m-5 0h5v5',pay:'M3 6h18v12H3ZM12 9a3 3 0 1 0 .01 0M6 12h.2m11.6 0h.2',
+ copy:'M9 8h11v13H9ZM5 16H3V3h12v2',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ alert:'M12 2a10 10 0 1 0 .01 0M12 7v6m0 4v.1',lock:'M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+ list:'M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1',report:'M5 21V10m7 11V3m7 18V7',
+ settings:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M9 4a2 2 0 1 0 .01 0M15 10a2 2 0 1 0 .01 0M10 16a2 2 0 1 0 .01 0',
+ eye:'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 .01 0',
+ blind:'m3 3 18 18M9 5.5a11 11 0 0 1 3-.5c7 0 10 7 10 7a21 21 0 0 1-3 4m-3 2c-1 .6-2.5 1-4 1C5 19 2 12 2 12a20 20 0 0 1 4-5M10 10a3 3 0 0 0 4 4',
+ swap:'M4 7h16l-4-4M20 17H4l4 4',bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4Zm6 3a2 2 0 0 0 4 0',
+ hockey:'M4 3l7 16h8v-4h-6L7 3M5 16a2 2 0 1 0 .01 0',arrow:'M3 12h17m-6-6 6 6-6 6',
+ receipt:'M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6m-6 4h6m-6 4h3'
+};
+ const ico=(k)=>`<svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]||paths.doc}"/></svg>`;
+ const title=(t,s='')=>`<div class="lt"><h1>${esc(t)}</h1>${s?`<p>${esc(s)}</p>`:''}</div>`;
+ const heading=(t,more='')=>`<div class="v3-head"><h2>${esc(t)}</h2>${more}</div>`;
+ const block=h=>h?`<div class="g list v3-list">${h}</div>`:'';
+ const note=t=>`<p class="v3-note">${esc(t)}</p>`;
+ const button=(go,t,style='')=>`<button type="button" class="v3-btn ${style}" data-open="${esc(go)}">${esc(t)}</button>`;
+ const line=(key,k,t,s='',v='',tone='')=>`<button class="row v3-row" type="button" data-open="${esc(key)}">${k?`<span class="v3-icon ${tone}">${ico(k)}</span>`:''}<span class="t"><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</span>${v!==''?`<b class="v3-amount">${esc(v)}</b>`:''}${chev}</button>`;
+ const brand=`<div class="v3-brand"><svg aria-hidden="true" viewBox="0 0 42 38"><path fill="currentColor" d="M8 3h34l-4.1 8H4zM15 14h10.3L15 35H4.4z"/><path fill="var(--accent)" d="M28.7 14H36L25.7 35h-7.3z"/></svg><div>${DEMO?'Метеор':window.BASE?'Шоу':'Трактор'}<small>26/27${DEMO?' · Пример':''}</small></div></div>`;
+ function top(){
+  const role=owner?'Владелец':ROLE==='producer'?'Продюсер':DOC_READ||PAY_READ?'Офис':'Сотрудник';
+  return `<header class="v3-top">${brand}<div>${search?`<button data-open="v3find" aria-label="Поиск">${ico('search')}</button>`:''}${owner&&['home','money'].includes(current())?`<button data-v3eye aria-label="${HIDE?'Показать суммы в сводке':'Скрыть суммы в сводке'}" aria-pressed="${HIDE}">${ico(HIDE?'blind':'eye')}</button>`:''}<button class="v3-role" data-open="v3profile">${role}${ico('down')}</button></div></header>`;
+ }
+ const current=()=>document.querySelector('.tab[aria-selected="true"]')?.dataset.tab||'home';
+ function cabinet(){
+  const me=owner?OWNER_LBL:WHO||(ROLE==='producer'?'Продюсер':'Кабинет');
+  return title('Мой кабинет',me)+(owner||DOC_READ?contourTop():'')+
+   (DEMO?note('Показ на вымышленных данных'):note(DATA.generated?freshText():'Данные загружены'))+
+   (owner?block(line('src','shield','Сверка учёта','Источники и платежи')+line('docs','lock','Реквизиты','Документы ИП и людей')+(window.BASE==='rom'?'':line('v3access','person','Кабинеты сотрудников','Посмотреть глазами сотрудника'))):'')+
+   (!owner&&PERSON&&myIdx()>=0?block(line('parh:'+myIdx(),'box','Мои документы')):'')+
+   heading('Оформление')+vidSwitch()+(!DEMO?`<button class="v3-btn" id="refresh">Обновить данные</button>`:'')+
+   note('Версия '+(typeof BUILD==='string'?BUILD:'приложения'));
+ }
+ const statuses={red:'Срок прошёл',yellow:'На проверке',green:'Подписано',cur:'Месяц идёт',none:'Нет работ'};
+ const monthText=m=>MONTHS_F[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
+ const periods=()=>Array.from({length:5},(_,i)=>dateIso(new Date(TODAY.getFullYear(),TODAY.getMonth()+i-4,1)).slice(0,7));
+ function forMonth(m){return SV.flatMap((c,i)=>(c.months||[]).filter(r=>r.m===m&&r.st!=='none').map(r=>({c,r,i})))}
+ const priority=['red','yellow','cur','green','none'];
+ function archive(){
+  if(!docs)return '';
+  const content=periods().map(m=>{
+   const rows=forMonth(m);
+   const st=priority.find(k=>rows.some(x=>x.r.st===k))||'none';
+   return `<button type="button" class="v3-m v3-${st}" data-open="v3month:${m}" aria-label="${monthText(m)} · ${statuses[st]}">${ico(({green:'check',red:'alert',yellow:'clock',cur:'calendar',none:'minus'})[st])}<b>${MONTHS[+m.slice(5,7)-1]}</b></button>`
+  }).join('');
+  const n=svSum();
+  return `<section class="g v3-archive"><button data-open="v3docs" class="v3-title">Архив документов${chev}</button>${DATA.svetoforError||!SV.length?note('Статусы по договорам недоступны'):'<div class="v3-strip">'+content+'</div>'}
+  <div class="v3-issues">${['red','yellow'].map(k=>{const count=Number(k==='red'?n.red:n.yel);return count?`<button data-open="v3issues:${k}"><i class="v3-${k}"></i>${statuses[k]} · <b>${count}</b></button>`:''}).join('')||button('svet','Все договоры','quiet')}</div></section>`;
+ }
+ function monthView(m,filter){
+  const list=filter?SV.flatMap((c,i)=>(c.months||[]).filter(r=>r.st===filter).map(r=>({c,r,i}))):forMonth(m);
+  const items=list.sort((a,b)=>priority.indexOf(a.r.st)-priority.indexOf(b.r.st)||b.r.m.localeCompare(a.r.m));
+  return title(filter?statuses[filter]:monthText(m),'Документы по договорам')+
+   block(items.map(({c,r,i})=>line('v3pack:'+i+':'+r.m,({green:'check',red:'alert',yellow:'clock',cur:'calendar'})[r.st],c.num+' · '+String(c.subject||'').split(/[;:]/)[0],(filter?monthText(r.m)+' · ':'')+(['red','yellow'].includes(r.st)&&r.note?statuses[r.st]+' · '+r.note:r.note||statuses[r.st]),'','v3-'+r.st)).join(''))+
+   (items.length?'':note('В этом месяце нет отметок по договорам.'))+button('v3docs','Весь архив','soft');
+ }
+ const no=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/№\s*/g,'').trim();
+ const docName=d=>d.kind+(d.num?' №'+d.num:'');
+ const docSub=d=>[d.who||d.party,d.date].filter(Boolean).join(' · ');
+ function docList(list){
+  return block(list.map(d=>line('v3doc:'+ARH.indexOf(d),'file',docName(d),docSub(d),arhState(d)==='ok'?'Подписано':'',arhState(d)==='ok'?'v3-green':'')).join(''));
+ }
+ function pack(arg){
+  const [id,m]=arg.split(':'),c=SV[+id],r=c?.months?.find(x=>x.m===m);
+  if(!r)return note('Запись обновилась. Вернись к месяцу.');
+  const nums=t=>String(t||'').split(/[,;]/).map(no).filter(Boolean);
+  const list=ARH.filter(d=>{
+   if(d.who)return false;
+   const codeMatch=d.contract===c.code||no(d.contract)===no(c.num);
+   const matchingNumber=d.num&&nums(/упд/.test(no(d.kind))?r.upd:/счет/.test(no(d.kind))?r.schet:/спец/.test(no(d.kind))?r.spec:'').includes(no(d.num));
+   return (codeMatch&&String(d.month||'').slice(0,7)===m)||(matchingNumber&&(!d.contract||codeMatch));
+  });
+  return title(monthText(m),c.num+' · '+c.subject)+block(svRow(r))+heading('В архиве')+(list.length?docList(list):note('Файлы для этой отметки не найдены. Проверь архив по номеру.'))+
+   (CONTRACTS.some(x=>x.code===c.code)?button('contract:'+c.code,'Открыть договор','soft'):'')+button('v3docs','Найти в архиве','quiet');
+ }
+ function paper(id){
+  const d=ARH[+id];if(!d)return note('Запись недоступна');
+  let file='';
+  try{const u=new URL(d.link);if(u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname))file=`<a class="v3-btn" target="_blank" rel="noopener noreferrer" href="${esc(u.href)}">Открыть документ</a>`;}catch{}
+  return title(docName(d),docSub(d))+block([['Договор',d.contract],['Месяц работы',d.month],['Подписи',d.sign],['Сумма',owner&&d.sum?cash(d.sum):'']].filter(x=>x[1]).map(([a,b])=>`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join(''))+(file||note('Прямой ссылки в архиве нет.'))+button('arh','Документы и подписи','soft');
+ }
+ function ticket(){
+  const g=CAL_ALL.filter(x=>!x.played&&x.date>=TODAY).sort((a,b)=>a.date-b.date)[0];if(!g)return '';
+  return `<section>${heading('Ближайший матч','<button data-tab="cal">Календарь</button>')}<button class="g v3-ticket" data-open="${esc('game:'+g.iso+':'+g.league)}"><span class="v3-date">${g.date.getDate()}<small>${MONTHS[g.date.getMonth()]}</small></span><svg class="v3-emblem" aria-hidden="true" viewBox="0 0 44 48"><path d="M3 3h38v20q0 12-19 22Q3 35 3 23Z" stroke="currentColor" stroke-width="2.6" fill="none"/><path d="M10 12h24l-3 6H7zm6 9h7L16 35l-5-5z" fill="currentColor"/><path d="M26 21h7L25 37l-4-3z" fill="var(--accent)"/></svg><span class="v3-opp"><b>${esc(g.opp||g.title)}</b><small>${esc(g.league)} · ${g.home?'Дома':'Выезд'}</small></span>${chev}</button></section>`;
+ }
+
+ const snap=owner?DATA.bankSnapshot:null;
+ const permitted=window.BASE==='rom'?['tochka','tbank']:['tochka'];
+ function bank(){
+  if(!snap||!Array.isArray(snap.banks))return null;
+  const time=Date.parse(snap.at),age=Date.now()-time;
+  if(!Number.isFinite(age)||age< -600000||age>57600000)return null;
+  const list=snap.banks.filter(x=>permitted.includes(x.bank)&&Number.isFinite(x.amount)&&Number.isInteger(x.accounts)&&x.accounts>0);
+  const complete=snap.complete===true&&list.length===permitted.length&&permitted.every(name=>list.filter(x=>x.bank===name).length===1);
+  return {list,total:complete?list.reduce((s,x)=>s+Math.round(x.amount*100),0)/100:null,at:new Date(time).toLocaleString('ru-RU',{timeZone:'Asia/Yekaterinburg',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+ }
+ const subs=owner?(DATA.subscriptions||[]):[];
+ const price=x=>Number(String(x['Сумма']??'').replace(/[\s₽]/g,'').replace(',','.'));
+ const nextDate=x=>String(x['Следующее списание']||'').slice(0,10);
+ const validDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ const validSub=x=>validDay(nextDate(x))&&validDay(String(x['Последнее списание']).slice(0,10))&&String(x['Последнее списание']).slice(0,10)<=now&&/^\d{4}-\d\d-\d\d/.test(String(x['Последнее списание']||''))&&String(x['Последнее списание']).slice(0,10)<nextDate(x)&&price(x)>0&&Number.isFinite(price(x))&&/^(руб(ли)?\.?|₽|rub)$/i.test(String(x['Валюта']||'').trim())&&no(x['Статус'])==='в порядке'&&!/^(нет|отмен|отключ)/i.test(String(x['Нужна']||''))&&/^\d{4}-\d\d-\d\d$/.test(nextDate(x))&&nextDate(x)>now;
+ const eligible=x=>validSub(x)&&nextDate(x).slice(0,7)===ym&&+nextDate(x).slice(-2)<=end;
+ let excluded=new Set(),extra=[],picked=null,claim=null;
+ const counted=()=>subs.flatMap((x,i)=>eligible(x)&&!excluded.has(i)?[{d:+nextDate(x).slice(-2),t:x['Сервис'],n:price(x),open:'v3service:'+i}]:[]).concat(extra.map((x,i)=>({...x,open:'v3extra:'+i}))).sort((a,b)=>a.d-b.d);
+ const sumRows=a=>a.reduce((s,x)=>s+Math.round(x.n*100),0)/100;
+ const paidRows=()=>PAY.filter(p=>p.kind==='out'&&String(p.iso).slice(0,7)===ym&&String(p.iso).slice(0,10)<=now&&p.sum>0);
+ const fees=()=>paidRows().filter(p=>p.party==='Комиссия за перевод'||(!p.who&&/^(?:комисси[яи]|обслуживание сч[её]та|плата за обслуживание)/i.test(String(p.purpose||'').trim())));
+ function ledger(){
+  const data=bank(),plan=counted(),future=data?.total!=null&&plan.length>0;
+  const list=future?plan:paidRows().map(p=>({d:+String(p.iso).slice(8,10),t:p.party==='Комиссия за перевод'?p.party:p.dir==='ЛИЧНОЕ'?'Личный перевод':p.who||p.party||'Списание',n:p.sum,open:'src'}));
+  const first=future?day:1,last=future?end:day;
+  const series=[];let value=future?data.total:0;
+  for(let d=first;d<=last;d++){
+   const rows=list.filter(x=>x.d===d),amount=sumRows(rows);
+   value=(Math.round(value*100)+(future?-1:1)*Math.round(amount*100))/100;
+   series.push({d,amount,value,rows});
+  }
+  const hi=Math.max(...series.map(p=>p.value)),lo=Math.min(...series.map(p=>p.value));
+  series.forEach((v,i)=>{v.x=360*i/Math.max(1,last-first);v.y=hi===lo?40:10+58*(hi-v.value)/(hi-lo)});
+  return {series,first,last,future,plan,list,data};
+ }
+ function plot(g){
+  const {series:a,first,last}=g;if(last<=first||!g.list.length)return '';
+  const tick=[...new Set([first,first+Math.round((last-first)*.24),first+Math.round((last-first)*.5),first+Math.round((last-first)*.75),last])];
+  const d=a.reduce((s,p,i)=>i?s+' C'+(a[i-1].x+(p.x-a[i-1].x)*.6)+' '+a[i-1].y+' '+(p.x-(p.x-a[i-1].x)*.6)+' '+p.y+' '+p.x+' '+p.y:'M0 '+p.y,'');
+  const label=g.future?'После выбранных платежей':'Списано с начала месяца по учёту';
+  return `<div class="timeline" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="${first}" aria-valuemax="${last}" aria-valuenow="${last}" aria-valuetext="${when(last)}" style="--elev:${a[a.length-1].y/84*100}%">
+  <svg aria-hidden="true" viewBox="0 0 360 84" preserveAspectRatio="none"><defs><linearGradient id="warmth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff762d" stop-opacity=".33"/><stop offset="1" stop-color="#ff762d" stop-opacity="0"/></linearGradient></defs>
+  <path d="M0 10H360M0 39H360M0 68H360" stroke="white" opacity=".16" stroke-dasharray="2 5"/><path d="${d}V84H0Z" fill="url(#warmth)"/><path d="${d}" stroke="#ff753c" fill="none" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <g fill="#282525" stroke="#ff854b" stroke-width="2">${tick.map(n=>`<circle cx="${a[n-first].x}" cy="${a[n-first].y}" r="3.1"/>`).join('')}</g></svg><span class="pin"></span><div class="tickdays">${tick.map(n=>`<b style="left:${a[n-first].x/3.6}%">${n}</b>`).join('')}</div></div>`;
+ }
+ const scenario=()=>scenarioAllowed(scenarioMonth);
+ const bankLabel=()=>window.BASE==='rom'?'Точка и ТБанк':'Счёт в Точке';
+ function hero(){
+  const g=ledger(),amount=g.data?.total,ready=amount!=null;
+  const label=ready?(g.future?'К '+when(end)+' по плану':bankLabel()):'Расчётные счета';
+  const n=ready?(g.future?g.series.at(-1).value:amount):null;
+  const description=!ready?'Нет свежего остатка по всем счетам':g.future?'Только выбранные платежи · без поступлений':g.list.length?'График списаний с 1 '+MONTHS_G[TODAY.getMonth()]+' · по учёту':'Нет списаний по учёту';
+  const text=ready?cash(n):'Нужна сверка';
+  return `<section class="v3-stage"><div class="stat horizon">
+  <button class="cash-total" data-open="${ready?'v3plan':'v3bank'}"><span class="slabel">${label}</span><span class="value ${text.length>10?'longnum':''}">${text}</span></button>
+  <button class="days-action" data-open="v3days">${ico('calendar')}По дням</button>
+  <span class="cast-note">${HIDE&&ready?'Показать суммы — значок глаза вверху':esc(description)}</span>${ready?`<span class="v3-asof">${esc(g.data.at)} · Челябинск</span>`:''}
+  ${ready&&!HIDE?plot(g):''}
+  <div class="cast-actions"><button class="btn explain" data-open="v3plan">${g.future?'Как посчитано':'План платежей'}</button>
+  <button class="btn forecast" data-open="${scenario()?'scenario:'+scenarioMonth:'chain'}">${scenario()?'Если клуб оплатит':'Заказчики'}${ico('arrow')}</button></div></div></section>`;
+ }
+ function choose(el,d){
+  if(!owner||HIDE||!el||bank()?.total==null)return;
+  const g=ledger(),v=g.series[Math.max(0,Math.min(g.series.length-1,Math.round(d)-g.first))];
+  if(!v)return;
+  picked=v.d; const root=el.closest('.horizon');
+  el.setAttribute('aria-valuenow',v.d);el.setAttribute('aria-valuetext',when(v.d)+', '+cash(v.value));
+  el.style.setProperty('--pos',v.x/3.6+'%');el.style.setProperty('--elev',v.y/84*100+'%');el.classList.add('touched');
+  const total=root.querySelector('.cash-total'),value=total.querySelector('.value');
+  total.querySelector('.slabel').textContent=(g.future?'По плану · ':'Списано по ')+when(v.d);
+  total.dataset.open='v3day:'+v.d;
+  value.textContent=cash(v.value);value.classList.toggle('longnum',value.textContent.length>10);
+  root.querySelector('.cast-note').textContent=v.rows.length?(v.rows.length===1?v.rows[0].t:'За день')+' · '+cash(v.amount):'Нет платежей за день';
+  const reset=root.querySelector('.days-action');reset.removeAttribute('data-open');reset.dataset.v3reset='';reset.textContent='К итогу';
+  const action=root.querySelector('.explain');action.dataset.open='v3day:'+v.d;action.textContent='За день';
+ }
+ let pointer=null;
+ const atPointer=(el,x)=>{const r=el.getBoundingClientRect();choose(el,+el.getAttribute('aria-valuemin')+(x-r.left)/r.width*(+el.getAttribute('aria-valuemax')- +el.getAttribute('aria-valuemin')))};
+ on(document,'pointerdown',e=>{const el=e.target.closest('.v3-stage .timeline');if(!el||e.button!==0||!e.isPrimary)return;pointer={el,id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId)});
+ on(document,'pointermove',e=>{if(pointer?.id!==e.pointerId)return;if(!pointer.moved){if(Math.abs(e.clientY-pointer.y)>Math.abs(e.clientX-pointer.x)+3){pointer=null;return}if(Math.abs(e.clientX-pointer.x)<4)return;pointer.moved=true}atPointer(pointer.el,e.clientX)});
+ on(document,'pointerup',e=>{if(pointer?.id===e.pointerId){atPointer(pointer.el,e.clientX);pointer=null}});
+ on(document,'pointercancel',()=>pointer=null);
+ function days(id){
+  const g=ledger();const v=g.series.find(p=>p.d===+id);
+  if(id&&!v)return note('Период обновился. Открой график заново.');
+  if(!id)return title('По дням',g.future?'После выбранных платежей · без поступлений':'Списания с начала месяца · по учёту')+
+    (g.list.length?block(g.series.filter(p=>p.rows.length||p.d===g.last||p.d===g.first).map(p=>line('v3day:'+p.d,'',when(p.d),p.rows.length?(p.rows.length===1?p.rows[0].t:'За день')+' · '+cash(p.amount):'Без списаний',cash(p.value))).join('')):note('Списаний за месяц пока нет.'))+
+    button('v3plan','План платежей','soft');
+  return title(when(v.d),g.future?'По плану к концу дня · '+cash(v.value):'За этот день · '+cash(v.amount))+
+    (v.rows.length?block(v.rows.map(x=>line(x.open,'clock',x.t,g.future?'В плане':'По учёту',cash(x.n))).join('')):note('Платежей нет.'))+
+    button('v3days','Все дни','soft');
+ }
+ const dueTitle=()=>window.BASE!=='rom'&&pk===scenarioMonth?'По ведомости · нужна сверка':'По ведомости';
+ function totals(){const t=previous?vedOf(pk).T:null;return t?t.cash+t.bank+t.card:null}
+ const monthDue=()=>previous?line('ved:'+pk,'people','Людям за '+MONTHS_F[pm.getMonth()].toLowerCase(),dueTitle(),cash(totals())):'';
+ const sums=(t,v,s='')=>`<div class="v3-stage"><div class="stat"><div class="slabel">${esc(t)}</div><div class="value">${esc(v)}</div><div class="ssub">${esc(s)}</div></div></div>`;
+ function bankPage(){
+  const data=bank();
+  return title('Расчётные счета',data?'Банк · '+data.at+' · Челябинск':'Нет свежих данных банка')+
+    (data?.list.length?block(data.list.map(x=>line('src','bank',x.bank==='tochka'?'Точка':'ТБанк','Собственные средства',cash(x.amount))).join('')):'')+
+    (data?.total!=null?sums('На расчётных счетах',cash(data.total),bankLabel()):note('Нужна сверка. Общий остаток не показан.'))+
+    note('Здесь только подключённые расчётные счета. Наличные, другие банки, копилка и кредит в сумму не входят.')+
+    block(line('cash','wallet','Касса','Движение наличных')+line('src','shield','Сверка учёта','По источникам'))+button('v3plan','План платежей','soft');
+ }
+ function spent(){
+  const data=bank(),l=counted(),total=sumRows(l);
+  return sums(data?.total==null?'Расчётные счета':'На расчётных счетах',data?.total==null?'Нужна сверка':cash(data.total),data?bankLabel()+' · '+data.at:'Проверь данные банка')+
+   block(line('v3bank','bank','Счета и касса','Остатки банков · наличные отдельно')+
+    line('v3plan','chart','План до конца месяца',l.length?'Только выбранные платежи':'Добавить расходы',l.length?cash(total):'')+
+    line('v3subscriptions','card','Подписки и комиссии','Следующие списания')+monthDue()+
+    line('office','briefcase','Фонд «Офис»','Начисления и расходы')+line('tax','receipt','Налоги и взносы','Календарь'))+
+    (scenario()?button('scenario:'+scenarioMonth,'Если клуб оплатит','soft'):'');
+ }
+ function plan(){
+  const data=bank(),l=counted(),total=sumRows(l),available=data?.total!=null;
+  const estimate=available&&l.length?cash((Math.round(data.total*100)-Math.round(total*100))/100):available?'Выбери платежи':'Нужна сверка';
+  return title('План платежей',when(day)+' — '+when(end))+
+    sums('После выбранных платежей',estimate,'Без новых поступлений · расчёт по подключённым счетам')+
+    note('План учитывает только строки ниже. Остальные обязательства проверь отдельно. Это не сумма для вывода.')+
+    block(line('v3bank','bank','Счета',data?.at||'Нет свежего остатка',available?cash(data.total):'—')+
+     l.map(x=>line(x.open,'clock',x.t,when(x.d),cash(-x.n))).join(''))+
+    button('v3add','Добавить в расчёт')+button('v3subscriptions','Подписки и комиссии','soft')+
+    heading('Сверить отдельно')+block(monthDue()+line('office','briefcase','Фонд «Офис»','Не дублируй оклады из ведомости')+
+     line('tax','receipt','Налоги и взносы','Проверь уже перечисленные суммы')+line('src','shield','Сверка учёта'))+
+    note('Все изменения плана действуют до обновления данных или закрытия страницы. Платёжки не создаются.');
+ }
+ function services(){
+  const f=fees(),list=subs.map((x,i)=>line('v3service:'+i,'card',x['Сервис']||'Сервис',validSub(x)?nextDate(x).split('-').reverse().join('.')+(eligible(x)?excluded.has(i)?' · вне плана':' · в плане':''):'Проверить дату и сумму',validSub(x)?cash(price(x)):'Проверить')).join('');
+  return title('Подписки и комиссии',OWNER_LBL)+
+   (DATA.subscriptionsAvailable?(block(list)||note('Нет записей по этому ИП.')):note('Подписки не загружены.'))+
+   button('v3add','Добавить в расчёт','soft')+heading('Уже списано')+
+   (f.length?block(f.map(p=>line('src','bank',p.party==='Комиссия за перевод'?'Комиссия внутри перевода':'Услуги банка',String(p.date||'').slice(0,10),cash(p.sum))).join('')):note('За этот месяц отдельных пометок о комиссиях нет.'))+
+   note('Здесь только распознанные комиссии из учёта. Повторно они не вычитаются.');
+ }
+ function subscription(id){
+  const x=subs[+id];if(!x)return note('Запись недоступна');
+  const active=eligible(x)&&!excluded.has(+id);
+  return title(x['Сервис']||'Сервис',x['Период'])+
+   block([['Сумма',HIDE?'••••':String(x['Сумма']||'—')+' '+String(x['Валюта']||'')],['Последнее списание',x['Последнее списание']],['Следующее списание',nextDate(x)],['Статус',x['Статус']]].map(([key,v])=>`<div class="kv"><span>${esc(key)}</span><b>${esc(v||'—')}</b></div>`).join(''))+
+   (eligible(x)?`<button class="v3-btn" data-v3service="${+id}">${active?'Исключить из расчёта':'Вернуть в расчёт'}</button>`:note('В расчёт входят только проверенные рублёвые списания после сегодняшнего дня до конца месяца.'))+
+   note('Меняется только расчёт на экране. Подписка не отменяется.')+button('v3plan','Посмотреть план','soft');
+ }
+ function addForm(){
+  return title('Добавить в расчёт','До конца месяца')+`<div class="g pad v3-form"><label>Расход<input id="v3-name" maxlength="54" placeholder="Например, аренда" autocomplete="off"></label>
+  <label>Сумма в рублях<input id="v3-sum" inputmode="decimal" autocomplete="off"></label><label>День списания<select id="v3-when">${Array.from({length:end-day+1},(_,i)=>`<option value="${i+day}">${when(i+day)}</option>`).join('')}</select></label></div>
+  <button type="button" class="v3-btn" data-v3add>Учесть в плане</button>`+note('Только для расчёта. Не указывай реквизиты. Уже оплаченные расходы не добавляй.');
+ }
+
+ let q='',archiveQ='',filter='all';
+ function results(raw,onlyDocs){
+  const words=no(raw).split(/\s+/),exact=raw.match(/№\s*(\d+(?:[-/]\d+)?)/)?.[1];
+  const match=s=>(!exact||String(s).match(/№\s*(\d+(?:[-/]\d+)?)/)?.[1]===exact)&&words.every(w=>no(s).includes(w));
+  const result=[];
+  const set=(t,rows)=>{const a=rows.filter(x=>match(x.slice(2).join(' ')));if(a.length)result.push(heading(t)+block(a.map(x=>line(...x)).join('')))};
+  if(!onlyDocs){
+   const links=[['tasks','list','Задачи и сроки']];
+   if(payroll)links.push(['v3team','people',owner?'Люди':'Зарплаты','Команда и расчёты']);
+   if(docs)links.push(['v3docs','box','Архив документов','Счета, акты и УПД'],['svet','doc','Договоры','Состояние документов'],['docs','briefcase','Реквизиты']);
+   if(owner){
+    links.push(['v3bank','bank','Счета и касса'],['v3subscriptions','card','Подписки и комиссии'],['v3plan','chart','План платежей'],['office','briefcase','Фонд «Офис»'],['tax','receipt','Налоги'],['src','shield','Сверка учёта'],['me','wallet','Мне'],['chain','bank','Деньги заказчиков'],['tabel','hockey','Табель'],['v3days','calendar','По дням']);
+    if(scenario())links.push(['scenario:'+scenarioMonth,'chart','Если клуб оплатит']);
+    if(previous)links.push(['ved:'+pk,'receipt','Ведомость',mname(pk)]);
+   }
+   set('Разделы',raw.trim()?links:links.slice(0,6));
+   if(!raw.trim())return result.join('');
+   if(payroll)set('Люди',allPeople().map((p,i)=>['person:'+i,'person',p.name,'Карточка сотрудника']));
+   if(docs)set('Договоры',CONTRACTS.map(c=>['contract:'+c.code,'doc','Договор '+c.num,c.subject]));
+   set('Матчи',CAL_ALL.map(g=>['game:'+g.iso+':'+g.league,'calendar',g.title,dmy(g.date)+' · '+g.league+' · '+(g.home?'дома':'выезд')]));
+   if(owner)set('Сервисы',subs.map((x,i)=>['v3service:'+i,'card',x['Сервис'],x['Статус']]));
+  }
+  if(docs){
+   const list=ARH.filter(d=>(!onlyDocs||filter==='all'||(filter==='people'?d.who:filter==='issue'?['wait','check'].includes(arhState(d)):arhState(d)===filter))&&match([docName(d),d.contract,d.party,d.who,d.date,d.month].join(' '))).sort((a,b)=>b.date.localeCompare(a.date));
+   if(list.length)result.push(heading('Документы','<small>'+list.length+'</small>')+docList(list));
+  }
+  return result.join('')||note('Совпадений нет. Попробуй другое название или номер.');
+ }
+ function lookup(onlyDocs){
+  const raw=onlyDocs?archiveQ:q;
+  const tabs=[['all','Все'],['issue','Проверить'],['people','Люди'],['ok','Подписано']];
+  return title(onlyDocs?'Архив документов':'Поиск',owner?OWNER_LBL:'По доступным разделам')+
+   `<label class="v3-search">${ico('search')}<input id="v3-query" type="search" autocomplete="off" placeholder="${onlyDocs?'Документ, имя или номер':'Человек, матч, документ'}" aria-label="Поиск" data-scope="${onlyDocs?'archive':'all'}" value="${esc(raw)}"></label>`+
+   (onlyDocs?`<div class="v3-filters">${tabs.map(([k,t])=>`<button data-v3filter="${k}" aria-pressed="${filter===k}">${t}</button>`).join('')}</div>`+block(line('arh','box','Документы и подписи','Статусы, договоры и файлы')):'')+
+   `<div id="v3-results" aria-live="polite">${results(raw,onlyDocs)}</div>`;
+ }
+ function requestForm(){
+  const m=myMonth&&monthKeys.includes(myMonth)?myMonth:CURK;
+  const [y,mo]=m.split('-').map(Number),first=dateIso(new Date(y,mo,1));
+  return title('Не учтена моя работа',WHO)+`<div class="g pad v3-form"><label>Дата работы<input type="date" id="v3-date" max="${now}" value="${esc(claim?.date|| (first.slice(0,7)===ym?now:first))}"></label>
+  <label>Что сделал<input maxlength="90" autocomplete="off" id="v3-job" value="${esc(claim?.job||'')}" placeholder="Например, монтаж"></label><label>Пояснение<textarea rows="3" maxlength="400" id="v3-comment" placeholder="Например, вышел на замену">${esc(claim?.text||'')}</textarea></label></div>
+  <button class="v3-btn" data-v3save>Проверить заявку</button>`+note('Черновик доступен только тебе до обновления данных. Суммы не меняются.');
+ }
+ function review(){
+  if(!claim)return requestForm();
+  const exists=CAL.filter(g=>g.iso===claim.date&&myRate(g)>0).length||RAB.some(x=>x.who===WHO&&x.date===claim.date);
+  const msg=[claim.date.split('-').reverse().join('.'),claim.job,claim.text].filter(Boolean).join(' · ');
+  return title('Черновик заявки','Никому не отправлено')+
+   `<div class="g pad v3-message">${esc(msg)}</div>`+(exists?note('За эту дату уже есть работа. Если это другая смена, уточни в пояснении.'):'')+
+   `<button class="v3-btn" data-copy="${esc(msg)}">Скопировать заявку</button>`+
+   button('v3request','Исправить','soft')+note('Заявка не меняет начисления. Черновик исчезнет при обновлении данных.');
+ }
+ function screen(kind,id){
+  const html=content(kind,id);
+  if(!owner||!/^v3(bank|day|days|plan|subscriptions|service|extra|doc)$/.test(kind))return html;
+  return `<button class="v3-eye" data-v3eye aria-pressed="${HIDE}">${ico(HIDE?'blind':'eye')}${HIDE?'Показать':'Скрыть'} суммы</button>`+html;
+ }
+ function content(kind,id){
+  const restricted=()=>title('Нет доступа','Этот раздел закрыт для твоего кабинета.');
+  if(kind==='v3profile')return cabinet();
+  if(kind==='v3find'&&search)return lookup(false);
+  if(kind==='v3team'&&payroll)return title(owner?'Люди':'Зарплаты')+block(allPeople().map((p,i)=>line('person:'+i,'person',p.name)).join(''));
+  if(kind==='v3request'&&ownWorker)return requestForm();
+  if(kind==='v3review'&&ownWorker)return review();
+  if(docs){
+   if(kind==='v3docs')return lookup(true);
+   if(kind==='v3month'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(id))return monthView(id);
+   if(kind==='v3issues'&&['red','yellow'].includes(id))return monthView(null,id);
+   if(kind==='v3pack')return pack(id);
+   if(kind==='v3doc'&&/^\d+$/.test(id))return paper(id);
+  }
+  if(!owner)return restricted();
+  if(kind==='v3access'&&window.BASE!=='rom')return title('Кабинеты сотрудников','Открой карточку и выбери просмотр от имени сотрудника')+block(allPeople().map((p,i)=>PEOPLE.some(x=>x.name===p.name)?line('person:'+i,'person',p.name):'').join(''));
+  if(kind==='v3all')return homeNew();
+  if(kind==='v3season')return money();
+  if(kind==='v3plan')return plan();
+  if(kind==='v3bank')return bankPage();
+  if(kind==='v3add')return addForm();
+  if(kind==='v3day'||kind==='v3days')return days(id);
+  if(kind==='v3subscriptions')return services();
+  if(kind==='v3service')return subscription(id);
+  if(kind==='v3extra'&&extra[+id])return title(extra[+id].t,when(extra[+id].d)+' · '+cash(extra[+id].n))+`<button class="v3-btn" data-v3del="${+id}">Убрать из расчёта</button>`;
+  return restricted();
+ }
+ function landing(){
+  const pending=taskList(),n=todo().length,bk=bank();
+  const colA=hero()+archive()+`<div class="v3-smallonly">${ticket()}</div>`+
+   `<section>${heading('Деньги и платежи')}${block(monthDue()+line('chain','bank','Деньги заказчиков','Выставлено и оплачено')+line('v3subscriptions','card','Подписки и комиссии','Сервисы и банковские расходы')+line('me','wallet','Мне','Расчёт по выполненным работам'))}</section>`;
+  const work=line('tasks','list','Задачи и сроки','Открыть список',String(pending.length))+
+   line('tabel','hockey','Табель',n?'Проверить матчи · '+n:'Составы и замены')+
+   line('ttv:','report','Трактор ТВ','Отчёт по дням')+(GRAF_REVIEWER?line('grafreport','edit','Графика','Месячный отчёт'):'')+
+   (nonMatchDirs().length?line('other','list','Не по матчам','Дополнительные работы'):'');
+  const colB=`<div class="v3-wideonly">${ticket()}</div><section>${heading('Моя работа')}${block(work)}</section><section>${heading('Контроль')}${block(line('src','shield','Сверка учёта','Платежи и источники')+line('docs','briefcase','Реквизиты','Документы ИП и людей')+line('v3all','chart','Весь сезон','Итоги, задачи и все разделы'))}</section>`;
+  return (DEMO?note('Показ на вымышленных данных · ничего не сохраняется'):'')+
+    `<div class="v3-switch"><div>${contourTop()}</div>${DEMO?'':`<button id="refresh" aria-label="Обновить">${ico('refresh')}</button>`}</div>
+    <div class="v3-layout"><div class="v3-col">${colA}</div><div class="v3-col">${colB}</div></div>`+
+    `<div class="v3-stamp">${bk?'Банк · '+esc(bk.at)+' · Челябинск · ':''}${esc(freshText())}</div>`+vidSwitch();
+ }
+ function wallet(){
+  return title('Деньги',OWNER_LBL)+spent()+
+    heading('Сезон')+block(line('me','wallet','Мне','За все месяцы')+line('chain','bank','Деньги заказчиков','По договорам')+line('debts','pay','Долги и авансы')+line('month:'+CURK,'calendar',mname(CURK),'Матчи и работы')+line('v3season','chart','План и факт по месяцам','Расчёт всего сезона')+line('src','shield','Сверка учёта'));
+ }
+ if(owner){VIEWS.home=landing;VIEWS.money=wallet}
+ function update(){
+  const page=current(),el=$('#v-'+page);if(!el)return;
+  const y=el.scrollTop;show(page);el.scrollTop=y;
+ }
+ function refreshPlan(){
+  picked=null;update();
+  if(STACK.length)renderSheet(STACK.at(-1));
+ }
+ on(document,'click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-v3eye')&&owner){
+   HIDE=!HIDE;try{LS.setItem('trr.hide',HIDE?'1':'0')}catch{}
+   refreshPlan();return;
+  }
+  if(t.hasAttribute('data-v3reset')&&owner){picked=null;update();return}
+  if(t.hasAttribute('data-v3filter')&&docs){
+   filter=t.dataset.v3filter;
+   document.querySelectorAll('[data-v3filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
+   $('#v3-results').innerHTML=scrub(results(archiveQ,true));return;
+  }
+  if(t.hasAttribute('data-v3save')&&ownWorker){
+   const date=$('#v3-date')?.value,job=$('#v3-job')?.value.trim(),text=$('#v3-comment')?.value.trim()||'';
+   if(!date||date>now||!job)return toast('Укажи дату и работу');
+   $('#toast')?.classList.remove('on');claim={date,job,text};openSheet('v3review',true);return;
+  }
+  if(!owner)return;
+  if(t.hasAttribute('data-v3service')){
+   const i=+t.dataset.v3service;if(!subs[i]||!eligible(subs[i]))return;
+   if(excluded.has(i))excluded.delete(i);else excluded.add(i);
+   refreshPlan();return;
+  }
+  if(t.hasAttribute('data-v3del')){
+   extra.splice(+t.dataset.v3del,1);goBack();refreshPlan();return;
+  }
+  if(t.hasAttribute('data-v3add')){
+   const name=$('#v3-name')?.value.trim(),s=$('#v3-sum')?.value.trim().replace(/\s/g,'').replace(',','.'),d=+$('#v3-when')?.value;
+   if(!name||!/^\d{1,9}(\.\d{1,2})?$/.test(s)||!(+s>0)||!Number.isInteger(d)||d<day||d>end)return toast('Проверь расход, дату и сумму');
+   if(counted().some(x=>no(x.t)===no(name)&&x.d===d))return toast('Такой расход уже есть в плане');
+   $('#toast')?.classList.remove('on');extra.push({t:name,n:+s,d});
+   if(STACK.at(-2)==='v3plan')goBack();else openSheet('v3plan',true);
+   refreshPlan();return;
+  }
+ });
+ on(document,'input',e=>{
+  if(e.target.id!=='v3-query'||!search)return;
+  const only=e.target.dataset.scope==='archive';if(only&&!docs)return;
+  if(only)archiveQ=e.target.value;else q=e.target.value;
+  $('#v3-results').innerHTML=scrub(results(e.target.value,only));
+ });
+ on(document,'keydown',e=>{
+  if(e.target.matches('.v3-stage .timeline')){
+   const d=+e.target.getAttribute('aria-valuenow');
+   const n={ArrowLeft:d-1,ArrowRight:d+1,ArrowUp:d+1,ArrowDown:d-1,Home:1,End:end}[e.key];
+   if(n!=null){e.preventDefault();choose(e.target,n)}
+  }
+  if(search&&(e.metaKey||e.ctrlKey)&&e.code==='KeyK'&&!e.target.matches('input,textarea,select')){e.preventDefault(); openSheet('v3find');$('#v3-query')?.focus()}
+  if(e.key==='Escape'&&$('#sheet').classList.contains('open')&&!e.target.matches('input,textarea,select'))goBack();
+ });
+ let swipe=null;
+ on(document,'touchstart',e=>{swipe=e.touches.length===1&&e.target.closest('#v-cal .cal')?e.touches[0]:null},{passive:true});
+ on(document,'touchend',e=>{if(!swipe||!e.changedTouches.length)return;const x=e.changedTouches[0].clientX-swipe.clientX,y=e.changedTouches[0].clientY-swipe.clientY;swipe=null;if(Math.abs(x)>62&&Math.abs(x)>Math.abs(y)*1.6)$('#v-cal [data-cal="'+(x<0?'1':'-1')+'"]')?.click()},{passive:true});
+ on(document,'touchcancel',()=>swipe=null);
+ const requestLink=()=>ownWorker?button(claim?'v3review':'v3request',claim?'Мой черновик':'Не учтена моя работа','soft'):'';
+ return {top,screen,archive,requestLink,owner};
+})();
+
 
 window.__rerender=function(){ let tab='home'; try{ tab=LS.getItem('trr.tab')||'home'; }catch(e){} if(!(tab in VIEWS)){ const cur=document.querySelector('.tab[aria-selected="true"]'); tab=cur?cur.dataset.tab:'home'; }
   
@@ -1910,6 +2751,9 @@ function toData(j){ const n=x=>(x===''||x==null)?0:(typeof x==='number'?x:parseF
     arh:(j['Реестр_документов']||[]).filter(r=>!/^заменён/.test(String(r['Статус']||''))).map(r=>[r['Вид']||'',String(r['Номер']==null?'':r['Номер']),r['Дата документа']||'',r['Контрагент']||'',r['Человек']||'',r['Месяц']||'',String(r['Договор']==null?'':r['Договор']),r['Подписи']||'',r['Ссылка']||'',r['Сезон']||'',n(r['Сумма'])]),
     tasks:(j['Задачи']||[]).map(r=>[n(r['Срочность']),r['Задача']||'',r['Кто']||'',r['Срок']||'',r['Статус']||'',r['Раздел']||'',r['Примечание']||'',r['Создана']||'',r['ID']||'',r['Ответ']||'']),
     payouts:(j['Выплаты']||[]).map(r=>[String(r['Месяц']||'').slice(0,7),r['Человек']||'',r['Вид']||'',n(r['Сумма']),r['Статус']||'',r['Отправлено']||'',r['Оплачено']||'',r['Примечание']||'']), klubVersion:Number(j.klubVersion)||0, klub:(j.klub||[]).map(String), hold:j.hold||{},
+    bankSnapshot:j.role==='admin'&&!j.demo ? j.bankSnapshot||null : null,
+    subscriptions:j.role==='admin'&&!j.demo ? j['Подписки']||[] : [],
+    subscriptionsAvailable:!!(j.role==='admin'&&!j.demo&&j.subscriptionsAvailable),
     svetofor:j.svetofor||[], svetoforError:j.svetoforError||'', 
     params:Object.fromEntries((j['Параметры']||[]).map(r=>[r['Параметр'],r['Значение']])), demo:!!j.demo,
     tabelDirs:j.tabelDirs||[], tabelOps:!!j.tabelOps, opsOwner:!!j.opsOwner, ttvUnitsEditor:j.ttvUnitsEditor===true, grafReviewer:j.grafReviewer===true,
