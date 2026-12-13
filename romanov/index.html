@@ -34,7 +34,13 @@ input,select,textarea{font-size:max(16px,1em)}
 .tab[aria-selected="true"]{color:#fff;background:var(--accent);box-shadow:0 4px 12px rgba(255,90,31,.28)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sheet{position:absolute;inset:0;z-index:8;overflow:hidden;background:var(--ground);transform:translateX(104%);visibility:hidden;transition:transform .5s var(--spring),visibility 0s linear .5s;box-shadow:-18px 0 40px rgba(0,0,0,.14)}
-.sheet.open{transform:none;visibility:visible;transition:transform .5s var(--spring),visibility 0s}
+.sheet.open{transform:none;visibility:inherit;transition:transform .5s var(--spring),visibility 0s}
+#sheet #sheet-body.scenario-view{display:flex;flex-direction:column;overflow:hidden;padding:0 0 env(safe-area-inset-bottom,0px)}
+#sheet #sheet-body.scenario-view .back{flex:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 13px) 16px 12px;border-radius:0}
+#scenario-box{display:flex;flex:1;min-height:0;flex-direction:column}
+#scenario-box iframe{display:block;width:100%;height:100%;flex:1;border:0;min-height:0}
+#scenario-box .lt{margin:28px 18px}
+.scenario-link .t span{white-space:normal}
 .sheet .views{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
 .back{position:sticky;top:0;z-index:3;appearance:none;background:var(--card);border:0;box-shadow:0 6px 18px rgba(15,20,25,.12);color:var(--accent);font:700 15px Manrope,sans-serif;padding:8px 16px 8px 11px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;margin:0 0 12px}
 .back svg{width:9px;height:15px}
@@ -275,7 +281,7 @@ html:not([data-vid="2"]) .graf-link .t b,html:not([data-vid="2"]) .graf-months .
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "rom";
-const BUILD = "20261213-0934";
+const BUILD = "20261213-1626";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -989,6 +995,7 @@ function meSheet(){ const ms=monthKeys.map(k=>({k,m:meMonth(k)})).filter(x=>x.m.
   <div class="note">План по матчам на сезон: ${fmtS(plan)}. По матчам считается по сыгранным и ставкам; по остальным проектам — приход минус НДС, УСН, люди и офис.${window.BASE==='rom'?'':' Профайлы №19 лежат на счету ИП Романова.'}</div>`; }
 function meMonthSheet(k){ const m=meMonth(k); const sg=n=>(n<0?'− ':'+ ')+fmt(Math.abs(n));
   return `<div class="lt"><h1>${mname(k)}</h1><p>мои деньги за месяц: что за что</p></div><div class="stack">
+  ${scenarioLink(k)}
   <div class="card" style="border-top-color:var(--me)"><div class="lbl">Чисто мне за месяц</div><span class="mono">${fmtS(m.net)} ₽</span><div class="foot"><span>по проектам <b>${fmtS(m.earned)}</b></span><span>вычеты и взносы <b>${signed(m.net-m.earned)}</b></span></div></div>
   ${window.BASE==='rom'?(()=>{ const R=Math.round; const gs=played.filter(g=>mkey(g.date)===k); const dirsK=new Set([...gs.flatMap(g=>g.dirs),...ACC.filter(a=>a.k===k&&a.who===PARTNER).map(a=>PROJ_GROUP[a.dir]||a.dir)]); const pm=[...dirsK].reduce((t,d)=>t+partnerDir(k,d),0); const off=R(ACC.filter(a=>a.k===k&&a.who==='Мельников'&&/зач[её]т/i.test(a.form||'')).reduce((t,a)=>t+a.sum,0)); const d=R(m.earned)-pm; return `<div class="g pad"><div class="kv"><span>${esc(PARTNER)} за месяц</span><b>${fmtS(pm)}</b></div><div class="kv"><span>Разница</span><b>${d>=0?'+ ':'− '}${fmt(Math.abs(d))}</b></div><div class="sub">${off?'зачёты '+fmtS(off)+' — деньги давал я'+(Math.abs(d-off)>1?' · ставки партнёра '+(d-off>0?'+\u00a0':'−\u00a0')+fmtS(Math.abs(d-off)):''):d>0?'допы только мне':'поровну'}</div></div>`; })():''}
   <div class="g pad"><div class="lbl c">По проектам</div>
@@ -1006,6 +1013,7 @@ function home(){ if(VID!=='0') return homeNew();
   return `<div class="proto" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${DATA.generated?'данные от '+genRu():'план по календарю и ставкам'} · сегодня ${dmy(TODAY)}</span><button id="refresh" style="appearance:none;border:0;background:var(--card);color:var(--accent);font:700 12px Manrope,sans-serif;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap">Обновить</button></div>
   <div class="lt"><h1>ИП Романов 26/27</h1><p>ИП Мельников · договоров: ${CONTRACTS.length} · по матчам</p></div>
   <div class="stack">
+    ${scenarioLink()}
     <button class="card tile" data-open="me" style="text-align:left;width:100%"><div class="lbl">Заработано по матчам с начала сезона · ${s.n} из ${CAL.length}</div><span class="mono">${fmtS(s.club)} ₽</span>
       <div class="foot"><span>Мне со всех проектов <b>${fmtS(monthKeys.reduce((x,k)=>x+meMonth(k).earned,0))} ₽</b> · нажмите</span><span>${Math.round(all.club?s.club/all.club*100:0)} % сезона</span></div></button>
     <button class="g pad tile" data-open="month:${cur}"><div class="tile-h"><div class="lbl c">${mname(cur)}</div><span class="chip ak">${mp.n} из ${m.n} матчей</span></div>
@@ -1218,6 +1226,7 @@ function monthSheet(k){
   const byDir={}; gs.forEach(g=>g.dirs.forEach(d=>{ byDir[d]=byDir[d]||{n:0,np:0,club:0,clubp:0,pay:0,me:0}; const e=econ(d,g); byDir[d].n++; byDir[d].club+=e.club; byDir[d].pay+=e.pay; byDir[d].me+=e.me; if(g.played){byDir[d].np++; byDir[d].clubp+=e.club;} }));
   let secN=0; const sn=()=>(++secN)+'. '; 
   return `<div class="lt"><h1>${mname(k)}</h1><p>${plu(m.n,'матч')} · ${mp.n} сыграно</p></div>
+  ${scenarioLink(k)}
   ${gs.length?`<div class="sec" style="margin-top:6px">${sn()}Акты клубу<small>за что выставляем</small></div>
   <div class="card" style="margin-top:10px;border-top-color:var(--club)"><div class="lbl">Итого клубу за месяц по матчам, с НДС</div><span class="mono">${fmtS(m.club)} ₽</span><div class="foot"><span>по сыгранным пока <b>${fmtS(mp.club)} ₽</b></span><span>${plu(m.n,'матч')}</span></div></div>
   <div class="g list" style="margin-top:10px">${Object.entries(byDir).map(([d,v])=>`<div class="row"><span class="stripe" style="background:${DIRS[d].league?`var(--${LG[DIRS[d].league]})`:'var(--faint)'}"></span><div class="t"><b>${DIRS[d].name}</b><span>${plu(v.n,DIRS[d].unit)} × ${fmtS(DIRS[d].price*(1+VAT))} · сыграно ${v.np}</span></div><div class="v">${fmtS(v.club)}<small>${Math.round(v.clubp)===Math.round(v.club)?'сыграно':'по факту '+fmtS(v.clubp)}</small></div></div>`).join('')}</div>
@@ -1582,7 +1591,7 @@ function homeNew(){
   return `${DEMO?'<div class="demo">Показ на вымышленных данных · ничего не сохраняется</div>':''}
   <div class="top"><div>${contourTop()}<h1>${APPNAME}</h1></div>${DEMO?'':'<button id="refresh" class="rbtn" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg></button>'}</div>
   <div class="proto pst"><span>${DATA.generated?freshText():'план по календарю и ставкам'} · сегодня ${dmy(TODAY)}</span></div>
-  <div class="stack">${nowBlock()}
+  <div class="stack">${scenarioLink()}${nowBlock()}
     <button class="hero" data-open="me"><div class="lbl">Мне ${startWord()} · после людей, налогов и расходов</div><div class="hn"><span class="${HIDE?'blur':''}" data-eye>${fmtS(net)} <small>₽</small></span><span class="eye" data-eye><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
       <div class="hb">${bars.map(b=>`<div><i class="${b.cur?'cu':b.fact?'':'pl'}" style="height:${Math.max(3,Math.round(b.v/mx*46))}px"></i><span>${MONTHS[+b.k.split('-')[1]]}</span></div>`).join('')}</div>
       <div class="hf"><span>начислено <b class="${HIDE?'blur':''}" data-eyeb>${fmtS(earned)}</b> · бледные столбцы — план по матчам</span></div></button>
@@ -1751,14 +1760,67 @@ function show(tab){ if(!(tab in VIEWS)) tab='home'; document.querySelectorAll('.
 const STACK = window.__STACK || (window.__STACK=[]); 
 function chipsIntoView(){ try{ requestAnimationFrame(()=>document.querySelectorAll('[data-mymonth].ak,[data-open^="pm:"].ak,[data-ttvm].ak,[data-report-month].ak,[data-pmonth].ak,[data-paym].ak').forEach(e=>e.scrollIntoView({inline:'nearest',block:'nearest'}))); }catch(e){} } 
 function openSheet(key,replace){ if(replace||STACK[STACK.length-1]===key) STACK[STACK.length-1]=key; else STACK.push(key); renderSheet(key); chipsIntoView(); }
-function goBack(){ STACK.pop(); if(STACK.length) renderSheet(STACK[STACK.length-1]); else $('#sheet').classList.remove('open'); }
+const scenarioMonth='2026-10';
+function scenarioAllowed(k){
+  return k===scenarioMonth && DATA.role==='admin' && !DEMO && !PREVIEW && !PERSON && !WHO &&
+    window.BASE==='' && !!window.KEY && !!window.DATA_URL;
+}
+function scenarioLink(k=scenarioMonth){
+  if(!scenarioAllowed(k)) return '';
+  return `<div class="g list scenario-link"><button type="button" class="row" data-open="scenario:${k}"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></div><div class="t"><b>Если клуб оплатит</b><span>Выплаты за ноябрь · на 13 декабря</span></div>${chev}</button></div>`;
+}
+let scenarioRequest=null;
+function closeScenario(){
+  if(scenarioRequest) scenarioRequest.abort();
+  scenarioRequest=null;
+  $('#scenario-box')?.remove();
+  $('#sheet-body').classList.remove('scenario-view');
+}
+async function loadScenario(box,k){
+  if(!scenarioAllowed(k)||!box.isConnected) return;
+  const controller=scenarioRequest=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),30000);
+  const active=()=>scenarioRequest===controller && box.isConnected && $('#sheet').classList.contains('open') && STACK[STACK.length-1]==='scenario:'+k && scenarioAllowed(k);
+  box.innerHTML='<div class="lt" role="status"><h1>Выплаты за ноябрь</h1><p>Загружаю расчёт…</p></div>';
+  try{
+    const r=await fetch(window.DATA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
+      body:JSON.stringify({action:'november_report',base:'',k:window.KEY})});
+    const response=await r.json();
+    if(!active()) return;
+    if(r.status===403 || response.error==='403'){
+      box.innerHTML='<div class="lt"><h1>Нет доступа</h1><p>Расчёт доступен только владельцу.</p></div>';
+      return;
+    }
+    if(!r.ok||!response.ok||typeof response.html!=='string'||!response.html.startsWith('<!doctype html>')) throw new Error('report');
+    const frame=document.createElement('iframe');
+    frame.title='Выплаты за ноябрь';
+    frame.setAttribute('sandbox','allow-scripts');
+    frame.referrerPolicy='no-referrer';
+    frame.style.colorScheme=VID==='2'?'dark':'light';
+    frame.srcdoc=response.html;
+    box.replaceChildren(frame);
+  }catch(e){
+    if(!active())return;
+    box.innerHTML='<div class="lt" role="alert"><h1>Расчёт не загрузился</h1><p>Проверьте связь и попробуйте ещё раз.</p><button class="g pad tile" type="button">Повторить</button></div>';
+    box.querySelector('button').onclick=()=>loadScenario(box,k);
+  }finally{clearTimeout(timeout);if(scenarioRequest===controller)scenarioRequest=null;}
+}
+window.__off.push(closeScenario);
+function goBack(){ STACK.pop(); if(STACK.length) renderSheet(STACK[STACK.length-1]); else {closeScenario();$('#sheet').classList.remove('open');} }
 function renderSheet(key){ const [kind,...rest]=key.split(':'); const id=rest.join(':'); let body=''; try{
+  closeScenario();
+  if(kind==='scenario') body=scenarioAllowed(id)?'<div id="scenario-box"></div>':'<div class="lt"><h1>Нет доступа</h1></div>';
   
   if(!MONEY){ const own=parseInt(String(id).split(':')[0],10)===myIdx(); const ok=/^(game|day|todo|tabel|tm|tp)$/.test(kind)||(PERSON&&(/^(tasks|ttv|ttvform|grafform|linkform|me)$/.test(kind)||(kind==='ttvunits'&&TTV_UNITS_EDITOR)||(/^graf(report|review|accrue)$/.test(kind)&&GRAF_REVIEWER)||(/^(person|pm|parh)$/.test(kind)&&(PAY_READ||own))||(/^(contract|svet|arh|docs|docsec|doc)$/.test(kind)&&DOC_READ)));
     if(!ok) body='<div class="lt"><h1>Нет доступа</h1><p>этот экран открывается только владельцу</p></div>'; else if(kind==='me') body=myIdx()<0?'<div class="lt"><h1>Вас нет в списке людей</h1><p>сообщите Мельникову</p></div>':personSheet(myIdx()); }
   if(body){} else if(kind==='game'){ const [iso,lg]=id.split(':'); const g=CAL_FULL.find(g=>g.iso===iso&&g.league===lg); body=MONEY?gameSheet(g):(PERSON?(g.other?otherGameSheet(g):personGameSheet(g)):plainGameSheet(g)); } else if(kind==='day') body=daySheet(id); else if(kind==='person') body=personSheet(+id); else if(kind==='month') body=monthSheet(id); else if(kind==='contract') body=(PERSON?(DOC_READ?dogSheet(id):''):contractSheet(id)); else if(kind==='svet') body=svSheet(); else if(kind==='office') body=officeSheet(); else if(kind==='arh') body=arhSheet(); else if(kind==='parh') body=personArchiveSheet(+id); else if(kind==='todo'||kind==='tabel') body=todoSheet(); else if(kind==='tp') body=tabelProject(id); else if(kind==='tm'){ const [iso,lg]=id.split(':'); curTab=iso+'|'+lg; body=tabelMatch(iso,lg); } else if(kind==='pm'){ const [pi,mk]=id.split(':'); body=personMonthSheet(+pi,mk); } else if(kind==='other') body=otherSheet(); else if(kind==='me') body=meSheet(); else if(kind==='src'&&MONEY) body=srcSheet(); else if(kind==='tasks') body=tasksSheet(); else if(kind==='mem'&&MONEY) body=meMonthSheet(id); else if(kind==='memd'&&MONEY) body=meDirSheet(id); else if(kind==='debts') body=debtsSheet(); else if(kind==='debt') body=debtPersonSheet(id); else if(kind==='debtform') body=debtFormSheet(id); else if(kind==='docs') body=docsSheet(); else if(kind==='docsec') body=docSecSheet(id); else if(kind==='doc') body=docSheet(id); else if(kind==='ttv'){ if(id) ttvMonth=id; body=ttvView(); } else if(kind==='ttvform') body=ttvFormSheet(id); else if(kind==='ttvunits'&&TTV_UNITS_EDITOR) body=ttvUnitsSheet(id); else if(kind==='grafreport'&&GRAF_REVIEWER) body=grafMonthReport(); else if(kind==='grafreview'&&GRAF_REVIEWER) body=grafReviewSheet(id); else if(kind==='grafaccrue'&&GRAF_REVIEWER) body=grafAccrueSheet(id); else if(kind==='grafform') body=grafFormSheet(id); else if(kind==='linkform') body=linkFormSheet(id); else if(kind==='graf'&&MONEY) body=grafOwnerSheet(id); else if(kind==='grafp'&&MONEY) body=grafView(id); else if(kind==='work'&&MONEY) body=workView(id); else if(kind==='chain'&&MONEY) body=chainSheet(); else if(kind==='tax'&&MONEY) body=taxSheet(); else if(kind==='cash'&&MONEY&&ROLE==='admin') body=cashSheet();  else if(kind==='ved'&&MONEY) body=vedSheet(id);
   }catch(err){ body='<div class="lt"><h1>Экран не открылся</h1><p>'+err.message+'</p></div><div class="note">Данные могли обновиться. Вернитесь назад и попробуйте снова.</div>'; }
-  $('#sheet-body').innerHTML=`<button class="back" id="back"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.5 1.5l-6 6 6 6"/></svg>Назад</button>`+scrub(body); $('#sheet').classList.add('open'); $('#sheet-body').scrollTop=0; if(kind==='tm') updateTabBtn(); }
+  $('#sheet-body').innerHTML=`<button class="back" id="back"><svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.5 1.5l-6 6 6 6"/></svg>Назад</button>`+scrub(body); $('#sheet').classList.add('open'); $('#sheet-body').scrollTop=0; if(kind==='tm') updateTabBtn();
+  if(kind==='scenario' && scenarioAllowed(id)){
+    $('#sheet-body').classList.add('scenario-view');
+    loadScenario($('#scenario-box'),id);
+  }
+}
 on(document,'click',e=>{ if(e.target.closest('input,select,textarea')) return; const t=e.target.closest('[data-tab],[data-open],[data-cal],[data-pmonth],[data-gocal],[data-mymonth],#back'); if(!t) return; if(t.dataset.tab&&!(t.dataset.tab in VIEWS)) return;
   if(t.dataset.gocal){ const [y,m]=t.dataset.gocal.split('-').map(Number); calMonth=window.__calMonth=new Date(y,m-1,1); STACK.length=0; $('#sheet').classList.remove('open'); show('cal'); return; }
   if(t.dataset.mymonth){ myMonth=t.dataset.mymonth; try{LS.setItem('trr.myMonth',myMonth);}catch(e){} $('#v-home').innerHTML=scrub(personHome()); return; }
@@ -1803,7 +1865,7 @@ window.__rerender=function(){ let tab='home'; try{ tab=LS.getItem('trr.tab')||'h
 
 if(PERSON&&!PAY_READ){ try{ const myL=new Set(CAL_FULL.filter(g=>!g.other&&myRate(g)>0).map(g=>g.league)); if(myL.size) CAL_ALL=CAL_ALL.filter(g=>myL.has(g.league)); }catch(e){} }
 
-window.__goHome=function(){ STACK.length=0; $('#sheet').classList.remove('open'); try{ calMonth=window.__calMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1); }catch(e){} show('home'); };
+window.__goHome=function(){ STACK.length=0; closeScenario(); $('#sheet').classList.remove('open'); try{ calMonth=window.__calMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1); }catch(e){} show('home'); };
 if(!window.__homeOn){ window.__homeOn=true; let hidAt=0; const away=()=>{ hidAt=Date.now(); }; const back=()=>{ if(hidAt&&Date.now()-hidAt>=120000&&window.__goHome){ hidAt=0; window.__goHome(); } else hidAt=0; };
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) away(); else back(); }); addEventListener('pagehide',away); addEventListener('pageshow',e=>{ if(e.persisted) back(); }); }
 if(window.__booted){ window.__rerender(); } else { window.__booted=true; show('home'); }
