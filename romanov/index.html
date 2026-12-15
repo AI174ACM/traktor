@@ -404,6 +404,19 @@ html:root .fio {
   color:var(--ink);background-color:var(--soft);border:1px solid var(--sep);border-radius:13px;
 }
 html:root .fio:focus {outline:2px solid var(--accent);outline-offset:1px}
+.cube-add,.cube-remove {
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  background:none;border:0;color:var(--accent-text);font:700 15px/1.3 var(--display);
+}
+.cube-add {gap:8px;min-height:50px;width:100%;border-top:1px solid var(--sep)}
+.cube-add span {font:500 22px/1 var(--body-text)}
+.cube-add:active {background:var(--accent-bg)}
+.cube-add:focus-visible,.cube-remove:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+.row.cube-slot {align-items:stretch;flex-direction:column;gap:6px;padding-block:10px 14px}
+.row.cube-slot .t {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row.cube-slot .fio {width:100%;text-align:left;padding-inline:12px}
+.cube-remove {color:var(--bad);font-size:14px;padding:0 3px}
+#tab-confirm {width:100%}
 textarea.fio {line-height:1.45}
 .graf-action,.graf-file {min-height:46px;border-radius:15px}
 .graf-action:not(:disabled) {background:var(--ink);color:var(--ground)}
@@ -687,7 +700,7 @@ html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "rom";
-const BUILD = "20261213-1912";
+const BUILD = "20261215-0525";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -753,7 +766,21 @@ if(PERSON){ const STAFF=new Set((DATA.people||[]).map(p=>p[0])); const okWho=PAY
   
   DATA.calAll=DATA.cal;
   
-  if(!PAY_READ) DATA.cal=DATA.cal.filter(c=>c[5].split(';').some(d=>myDirAt(d,c[0]))).map(c=>{ const x=c.slice(); x[5]=c[5].split(';').filter(d=>myDirAt(d,c[0])).join(';'); return x; }); }
+  if(!PAY_READ){
+    const extraDates=new Set();
+    for(const row of DATA.tabel||[]){
+      try{
+        const entry=JSON.parse(row.json);
+        if(partOk(entry,'MK_KHL',true)&&cubeNames(entry).some(n=>famEq(n,WHO))) extraDates.add(row.key);
+      }catch(_){}
+    }
+    DATA.cal=DATA.cal.map(c=>{
+      const x=c.slice();
+      x[5]=c[5].split(';').filter(d=>myDirAt(d,c[0])||(d==='MK_KHL'&&extraDates.has(c[0]+'|'+c[1]))).join(';');
+      return x;
+    }).filter(c=>c[5]);
+  }
+}
 const DIRS = Object.fromEntries(DATA.dirs.map(d=>[d[0],{code:d[0],contract:d[1],name:d[2],unit:d[3],price:d[4],plan:d[5],league:d[6],where:d[7],rule:d[8]}]));
 const CONTRACTS = DATA.contracts.map(c=>({code:c[0],num:c[1],date:c[2],subject:c[3],status:c[4],limit:c[5],days:c[6]}));
 const RATES = DATA.rates.map(r=>({dir:r[0],pos:r[1],rate:r[2],who:r[3],rule:r[4]}));
@@ -829,20 +856,106 @@ function form(n,word){ const f=FORMS[word]||[word,word,word]; n=Math.abs(Math.ro
 function plu(n,word){ return n+' '+form(n,word); }
 
 const firstKhl = CAL.find(g=>g.home&&g.league==='КХЛ');
-let TAB={}; function loadTab(){ TAB={}; (DATA.tabel||[]).forEach(r=>{ try{ TAB[r.key]=JSON.parse(r.json||'{}'); }catch(e){} }); let loc={}; try{ loc=JSON.parse(LS.getItem('trr.tabel2')||'{}'); }catch(e){} Object.keys(loc).forEach(k=>{ if(!TAB[k]||!TAB[k].confirmed||(loc[k]&&loc[k].pending)) TAB[k]=loc[k]; else if(loc[k]){ TAB[k].names=Object.assign({},loc[k].names||{},TAB[k].names||{}); TAB[k].adv=Object.assign({},loc[k].adv||{},TAB[k].adv||{}); } }); } loadTab();
-function saveTab(){ try{ LS.setItem('trr.tabel2',JSON.stringify(TAB)); }catch(e){} }
+let TAB={};
+function loadTab(){
+  TAB={};
+  for(const row of DATA.tabel||[]){ try{ TAB[row.key]=JSON.parse(row.json||'{}'); }catch(_){} }
+  let loc={}; try{ loc=JSON.parse(LS.getItem('trr.tabel2')||'{}'); }catch(_){}
+  for(const [key,draft] of Object.entries(loc)){
+    if(!draft) continue;
+    const remote=TAB[key];
+    if(!remote||!remote.confirmed||draft.pending||draft.cubeDraft){
+      TAB[key]=draft;
+      if(remote?.manualOps) draft.manualOps=remote.manualOps;
+      if(remote?.extraRate) draft.extraRate=remote.extraRate;
+      if(remote?.extraPayees && JSON.stringify(cubeNames(remote))===JSON.stringify(cubeNames(draft))) draft.extraPayees=remote.extraPayees;
+    }else{
+      remote.names=Object.assign({},draft.names||{},remote.names||{});
+      remote.adv=Object.assign({},draft.adv||{},remote.adv||{});
+    }
+  }
+}
+loadTab();
+function saveTab(){
+  try{
+    LS.setItem('trr.tabel2',JSON.stringify(TAB,(k,v)=>['manualOps','extraPayees','extraRate'].includes(k)?undefined:v));
+  }catch(_){}
+}
 
-function pushTab(key,left,rid){ if(DATA.demo) return Promise.resolve(true); if(!window.DATA_URL||!window.KEY) return Promise.resolve(false); left=left==null?2:left; rid=rid||newRid();  return sendW({k:window.KEY,base:window.BASE||'',rid,action:'tabel',key,entry:Object.assign({},TAB[key],{pending:undefined})}).then(r=>r==='ok').then(ok=>(ok||left<=0)?ok:new Promise(res=>setTimeout(res,2000)).then(()=>pushTab(key,left-1,rid))); }
+const tabWrites=new Map();
+async function pushTab(key,left=2,rid=newRid()){
+  if(DATA.demo) return true;
+  if(!window.DATA_URL||!window.KEY) return false;
+  const entry=TAB[key];
+  const body=JSON.stringify({k:window.KEY,base:window.BASE||'',rid,action:'tabel',key,
+    entry:{names:entry.names,adv:entry.adv,otv:entry.otv,confirmed:entry.confirmed,dirs:entry.dirs,ops:entry.ops,extraOps:entry.extraOps}});
+  const prev=tabWrites.get(key);
+  if(prev&&prev.body===body) return prev.promise;
+  const send=async()=>{
+    for(let i=0;i<=left;i++){
+      if(i) await new Promise(resolve=>setTimeout(resolve,2000));
+      try{
+        const result=await (await fetch(window.DATA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body})).json();
+        if(result.ok) return true;
+        const message={'ambiguous operator':'Укажите фамилию и имя оператора','bad operator':'Проверьте фамилию оператора','duplicate operator':'Оператор уже учтён на этом матче','bad match':'Проверьте матч и ставки операторов'}[result.error];
+        if(message&&TAB[key]===entry&&entry.pending){
+          delete entry.pending;
+          entry.cubeDraft=true;
+          entry.ops=(entry.ops||[]).filter(d=>d!=='MK_KHL');
+          entry.confirmed=!!(entry.ops.length||entry.dirs?.length);
+          saveTab();
+          if(curTab===key&&$('#sheet-body #tab-edit')) openSheet('tm:'+key.replace('|',':'),true);
+          alert(message+'. Исправьте состав и подтвердите ещё раз.');
+          return null;
+        }
+      }catch(_){}
+    }
+    return false;
+  };
+  const task={body,promise:(prev?prev.promise:Promise.resolve()).then(send)};
+  tabWrites.set(key,task);
+  try{ return await task.promise; }finally{ if(tabWrites.get(key)===task) tabWrites.delete(key); }
+}
 function tabKey(g){ return g.iso+'|'+g.league; }
 function resolveName(s){ s=(s||'').trim(); if(!s) return ''; const sur=s.split(/\s+/)[0].toLowerCase(); const p=PEOPLE.find(p=>p.name.split(/\s+/)[0].toLowerCase()===sur); return p?p.name:s; }
 
 function notYet(r,g){ const m=/^с (\d{4}-\d\d-\d\d)/.exec(r.rule||''); return !!(m&&g&&g.iso<m[1]); }
 function tooLate(r,g){ const m=/^до (\d{4}-\d\d-\d\d)/.exec(r.rule||''); return !!(m&&g&&g.iso>m[1]); } 
+function cubeNames(entry){ return Array.isArray(entry?.extraOps)?entry.extraOps:[]; }
+function cubeManual(entry){ return Array.isArray(entry?.manualOps)?entry.manualOps:[]; }
+function cubeGame(g){ return window.BASE!=='rom' && g?.home && g.league==='КХЛ' && g.dirs.includes('MK_KHL'); }
+function cubeEditor(g){ return cubeGame(g) && (ROLE==='admin'&&!PERSON || ROLE==='producer' || TAB_OPS); }
+function cubePerson(raw){
+  const key=s=>String(s||'').trim().toLowerCase().replace(/^ип\s+/,'').replace(/ё/g,'е').replace(/ +/g,' ');
+  const name=String(raw||'').trim(), id=key(name);
+  const hits=PEOPLE.filter(p=>id.includes(' ')?key(p.name)===id:famOf(p.name)===id);
+  return hits.length===1?hits[0].name:name;
+}
+function cubeCrew(g,e,rows){
+  if(!cubeGame(g)||!partOk(e,'MK_KHL',true)||!cubeNames(e).length||e.pending) return rows;
+  const occupied=new Set(rows.filter(isOpRow).map(r=>famOf(r.who)).concat(cubeManual(e).map(famOf)));
+  const extra=[];
+  cubeNames(e).forEach((raw,i)=>{
+    const name=String(raw||'').trim();
+    if(!name) return;
+    const who=cubePerson(e.extraPayees?.[i]||name);
+    if(occupied.has(famOf(who))||occupied.has(famOf(name))) return;
+    occupied.add(famOf(who)); occupied.add(famOf(name));
+    const form=PEOPLE.find(p=>p.name===who)?.form||'';
+    const cash=/наличн/i.test(form)&&!/^безнал/i.test(form);
+    const rates=RATES.filter(r=>r.dir==='MK_KHL'&&!notYet(r,g)&&!tooLate(r,g));
+    const base=rates.find(r=>r.pos===(cash?'Оператор 2':'Оператор 1'))||rates.find(r=>r.pos==='Оператор');
+    const rate=(PERSON&&who===WHO&&Number(e.extraRate)>0)?Number(e.extraRate):(base?.rate||0);
+    extra.push({dir:'MK_KHL',pos:'Оператор дополнительный',who,rate,rule:cash?'наличные':'по табелю'});
+  });
+  return rows.concat(extra);
+}
 function crew(dir,g){ let rows=RATES.filter(r=>r.dir===dir && !(r.rule.startsWith('приостановлено') && g!==firstKhl) && !notYet(r,g) && !tooLate(r,g)).filter(r=>!/смен\S* рекламы/.test(r.rule)||adPaid(g,dir,r.pos)); const e=g&&TAB[tabKey(g)];
   
   if(!e||!e.confirmed) return rows; const dOk=partOk(e,dir,false), oOk=partOk(e,dir,true); if(!dOk&&!oOk) return rows;
   if(e.otv && dir==='TR_MHL' && dOk) return [];
-  return rows.map(r=>{ if(!(isOpRow(r)?oOk:dOk)) return r; const n=(e.names||{})[dir+'|'+r.pos]; if(!n) return r; const who=resolveName(n); return Object.assign({},r,{who,rate:(who!==r.who&&cashPerson(who,dir)&&!/наличные/.test(r.rule))?Math.round(r.rate/1.07):r.rate}); }); }
+  const assigned=rows.map(r=>{ if(!(isOpRow(r)?oOk:dOk)) return r; const n=(e.names||{})[dir+'|'+r.pos]; if(!n) return r; const who=resolveName(n); return Object.assign({},r,{who,rate:(who!==r.who&&cashPerson(who,dir)&&!/наличные/.test(r.rule))?Math.round(r.rate/1.07):r.rate}); });
+  return dir==='MK_KHL'?cubeCrew(g,e,assigned):assigned; }
 
 
 let TTV=(DATA.ttv||[]).map(r=>({date:String(r[0]||'').slice(0,10),title:r[1]||'',place:r[2]||'',link:r[3]||'',note:r[4]||'',units:(r[6]===''||r[6]==null)?null:+r[6],mont:r[7]||'',by:r[8]||'',id:r[9]||''}));
@@ -1069,7 +1182,7 @@ const ruleTxt=x=>{ let t=String(x||'').replace(/^(с|до) \d{4}-\d\d-\d\d;?\s*/
 
 const payLabel=(due,card,k,w)=>{ const cash=due-card; const mon=MONTHS_G[(Number(String(k).split('-')[1])+1)%12]; const cw='11\u2060–\u206014\u00a0'+mon; const nw=w.open?'пора\u00a0выплачивать':'выплата\u00a0'+String(w.text||'').replace('–','\u2060–\u2060').replace(' ','\u00a0'); if(card>=1&&cash<1) return 'на\u00a0карту\u00a0— '+cw; if(card>=1) return 'наличные\u00a0'+fmtS(cash)+'\u00a0— '+nw+'\u00a0· карта\u00a0'+fmtS(card)+'\u00a0— '+cw; return nw; }; 
 const fmtR=n=>Number(n)%1?fmt2(n).replace(/\u00a0₽$/,''):fmtS(n);
-const posName=x=>String(x||'').replace(/:\s*контроль\s*\(50\s*%\)/i,'').replace(/\s*\(50\s*%\)/,'');
+const posName=x=>String(x||'').replace(/^Оператор дополнительный$/,'Дополнительный оператор').replace(/:\s*контроль\s*\(50\s*%\)/i,'').replace(/\s*\(50\s*%\)/,'');
 
 function unpaidK(name){ return monthKeys.find(k=>cmpK(k,CURK)<0&&personTotals(name,k).due>=1)||''; }
 const monChip=(m,k,up)=>`chip ${m===k?'ak':'info'}" style="border:0;cursor:pointer;white-space:nowrap${m===up&&m!==k?';box-shadow:inset 0 0 0 1px var(--warn)':''}`;
@@ -1323,7 +1436,7 @@ function pubText(s){ s=String(s||''); if(!SENS.test(s)) return s; const i=s.inde
 const pub=s=>PERSON?pubText(s).replace(/(\d{4})-(\d\d)-(\d\d)/g,'$3.$2.$1').replace(/(\d) %/g,'$1\u00a0%'):String(s==null?'':s);
 function cashPerson(name,dir){ const p=PEOPLE.find(x=>x.name===name); return !!(p&&/наличн/.test(p.form||'')&&(/штат/.test(p.st||'')||/^TR_/.test(dir))); }
 const NOT_PERSON=new Set(['Мельников','Фонд «Офис»','ХК «Трактор»','']);
-function extraPeople(){ const s=new Set(); Object.values(TAB).forEach(e=>{ if(!e.confirmed) return; Object.values(e.names||{}).forEach(n=>{ const r=resolveName(n); if(r && !PEOPLE.some(p=>p.name===r)) s.add(r); }); }); const out=[...s].map(n=>({name:n,st:'по табелю',form:'уточнить',note:'внесён из табеля',extra:true}));
+function extraPeople(){ const s=new Set(); Object.values(TAB).forEach(e=>{ if(!e.confirmed) return; Object.values(e.names||{}).map(resolveName).concat(!e.pending&&partOk(e,'MK_KHL',true)?(e.extraPayees||cubeNames(e)).map(cubePerson):[]).forEach(r=>{ if(r && !PEOPLE.some(p=>p.name===r)) s.add(r); }); }); const out=[...s].map(n=>({name:n,st:'по табелю',form:'уточнить',note:'внесён из табеля',extra:true}));
   const s2=new Set(); ACC.forEach(a=>{ if(!NOT_PERSON.has(a.who)&&!PEOPLE.some(p=>p.name===a.who)&&!s.has(a.who)) s2.add(a.who); }); PAY.forEach(x=>{ if(x.kind==='out'&&x.who&&!NOT_PERSON.has(x.who)&&!PEOPLE.some(p=>p.name===x.who)&&!s.has(x.who)) s2.add(x.who); });
   return out.concat([...s2].map(n=>({name:n,st:'по начислениям',form:'',note:'',extra:true}))); }
 function allPeople(){ return PEOPLE.concat(extraPeople()); }
@@ -1669,7 +1782,36 @@ function isFixed(r){ return /Футерман|Шебельбайн/.test(r.who)|
 function isRot(r){ return /по табелю|меняется|чередуются/.test(r.rule+' '+r.who); }
 function tabelRows(dir,g){ return RATES.filter(r=>r.dir===dir&&r.who!=='Фонд «Офис»'&&!(r.rule.startsWith('приостановлено')&&g!==firstKhl)&&!notYet(r,g)&&!tooLate(r,g)&&!isFixed(r)); }
 function tabelDefault(r){ return isRot(r)?'':r.who; }
-function tabelFilled(dir,g){ const e=TAB[tabKey(g)]||{}; const need=tabelRows(dir,g).filter(r=>canFill(r,dir)); const val=r=>{ const id=dir+'|'+r.pos; const n=(e.names||{}); return (id in n)?String(n[id]||'').trim():tabelDefault(r); }; return {rows:need.length, need:need.length, done:need.filter(r=>val(r)).length, missing:need.filter(r=>!val(r)).map(r=>tabelLabel(r).title), confirmed:myDirOk(e,dir,g)&&!!e.confirmed}; }
+function cubeFields(e,locked){
+  const manual=cubeManual(e).map(name=>'<div class="row"><div class="t"><b>'+esc(name)+'</b><span>Дополнительная смена уже учтена</span></div></div>').join('');
+  const inputs=cubeNames(e).map((name,i)=>{
+    const label='Дополнительный оператор'+(cubeNames(e).length>1?' '+(i+1):'');
+    const remove=locked?'':'<button type="button" class="cube-remove" data-remove-op="'+i+'" aria-label="Убрать дополнительного оператора '+(i+1)+'">Убрать</button>';
+    return '<div class="row cube-slot"><div class="t"><b>'+label+'</b>'+remove+'</div>'+
+      '<input class="fio" type="text" list="tab-people" autocomplete="off" maxlength="80" placeholder="Фамилия" aria-label="'+label+'" data-tabel="1" data-id="MK_KHL|extra'+i+'" data-op="'+i+'" value="'+esc(name)+'" '+(locked?'readonly data-locked="1"':'')+'></div>';
+  }).join('');
+  const add=locked?'':'<button id="cube-add" class="cube-add" type="button"><span aria-hidden="true">＋</span> Добавить оператора</button>';
+  return manual+inputs+add;
+}
+function cubeProblem(){
+  const fields=[...document.querySelectorAll('#sheet-body [data-op]')];
+  if(!fields.length) return '';
+  const used=new Set([...document.querySelectorAll('#sheet-body input[data-id^="MK_KHL|Оператор "]')].map(i=>famOf(i.value)));
+  const manual=new Set(cubeManual(TAB[curTab]).map(famOf));
+  for(const field of fields){
+    const value=field.value.trim(), fam=famOf(value);
+    if(!value) continue;
+    if(!/^[a-zа-яё][a-zа-яё .’'\-]*$/i.test(value)||!fam) return 'Проверьте фамилию оператора';
+    if(!/\s/.test(value)&&PEOPLE.filter(p=>famOf(p.name)===fam).length>1) return 'Укажите фамилию и имя';
+    if(manual.has(fam)) return 'Эта смена уже учтена';
+    if(used.has(fam)) return 'Этот оператор уже в составе';
+    used.add(fam);
+  }
+  return '';
+}
+function tabelFilled(dir,g){ const e=TAB[tabKey(g)]||{}; const need=tabelRows(dir,g).filter(r=>canFill(r,dir)); const val=r=>{ const id=dir+'|'+r.pos; const n=(e.names||{}); return (id in n)?String(n[id]||'').trim():tabelDefault(r); }; const extras=dir==='MK_KHL'&&cubeEditor(g)?cubeNames(e):[];
+  const empty=extras.filter(n=>!String(n||'').trim()).length, count=need.length+extras.length;
+  return {rows:count, need:count, done:need.filter(r=>val(r)).length+extras.length-empty, missing:need.filter(r=>!val(r)).map(r=>tabelLabel(r).title).concat(empty?['Дополнительный оператор']:[]), confirmed:myDirOk(e,dir,g)&&!!e.confirmed}; }
 
 function tabelLabel(r){ let m=r.pos.match(/^Оператор (\d)\s*(?:\((.*)\))?/); if(m) return {title:'Камера '+m[1], sub:(m[2]||{'1':'','2':'','3':'','4':'Романов, наличные','5':'трансляция + микс-зона'}[m[1]]||'')}; if(/микс-зон/i.test(r.pos)) return {title:'Микс-зона', sub:'доплата оператору одной из камер; обычно Абрамов, если он на выезде — Махиня'}; return {title:posName(r.pos), sub:''}; }
 function tabelHint(r){ if(/микс-зон/i.test(r.pos)) return 'Абрамов или Махиня'; if(/чередуются/.test(r.rule)) return r.who.replace(/\s*\/\s*/g,' или '); if(isRot(r)){ const m=r.who.match(/\((.*)\)/); return m?m[1].replace(/,\s*/g,' / '):'фамилия'; } return r.who; }
@@ -1684,7 +1826,9 @@ function tabelProject(code){ const d=DIRS[code]; const gs=CAL.filter(g=>g.dirs.i
   const months=[...new Set(gs.map(g=>mkey(g.date)))];
   return `<div class="lt"><h1>${d.name}</h1><p>выберите дату матча</p></div>${months.map(k=>`<div class="sec">${mname(k)}</div><div class="g list" style="margin-top:10px">${gs.filter(g=>mkey(g.date)===k).map(g=>{ const f=tabelFilled(code,g); return `<button class="row" data-open="tm:${g.iso}:${g.league}"><div class="dateb ${LG[g.league]}"><b>${String(g.date.getDate()).padStart(2,'0')}</b><span>${WD[g.date.getDay()]}</span></div><div class="t"><b>${g.title}</b><span>${g.home?'дома':'выезд'} · ${g.played?'сыгран':'впереди'}${f.need?' · '+f.done+' из '+f.need+' фамилий':''}</span></div>${g.played?(f.confirmed?'<span class="chip good">подтверждён</span>':'<span class="chip warn">ждёт</span>'):''}${chev}</button>`; }).join('')}</div>`).join('')}`;
 }
-function tabelMatch(iso,lg){ const g=CAL.find(x=>x.iso===iso&&x.league===lg); const e=TAB[tabKey(g)]||{names:{},adv:{},otv:false,confirmed:false}; const names=e.names||{}, adv=e.adv||{}; const okPart=myPartOk(e,g);
+function tabelMatch(iso,lg){ const g=CAL.find(x=>x.iso===iso&&x.league===lg);
+  if(!g||!g.dirs.some(d=>tabHas(d,g)&&tabelRows(d,g).some(r=>canFill(r,d)))) return '<div class="lt"><h1>Нет доступа к табелю матча</h1></div>';
+  const e=TAB[tabKey(g)]||{names:{},adv:{},otv:false,confirmed:false}; const names=e.names||{}, adv=e.adv||{}; const okPart=myPartOk(e,g);
   const chat=adChatFor(g); const checked=chat.some(a=>/^да/i.test(a.checked)); const chatAdv=checked&&chat.some(a=>a.adv&&/^да/i.test(a.checked)); const advOn=id=>(id in adv)?adv[id]:chatAdv;
   const chatBlock=chat.length?`<div class="g pad" style="margin-bottom:10px;display:flex;gap:12px;align-items:flex-start"><span class="stripe" style="background:${chatAdv?'var(--accent)':checked?'var(--good)':'var(--muted)'}"></span><div style="flex:1;font-size:13px"><b>Чат по рекламе: ${chatAdv?'реклама менялась':checked?'без смены рекламы':'ещё не разобран'}</b><div style="color:var(--muted);margin-top:4px">${chat.filter(a=>a.text).map(a=>`${a.date.slice(8,10)}.${a.date.slice(5,7)} ${a.time} ${a.who.split(' ')[0]}: ${a.text.slice(0,90)}${a.text.length>90?'…':''}`).join('<br>')}</div></div></div>`:'';
   
@@ -1697,12 +1841,12 @@ function tabelMatch(iso,lg){ const g=CAL.find(x=>x.iso===iso&&x.league===lg); co
     const rowHtml=r=>{ const rot=isRot(r); const ad=/смен\S* рекламы/.test(r.rule); const id=`${d}|${r.pos}`; const L=tabelLabel(r); const cur=(id in names)?String(names[id]||'').trim():tabelDefault(r);
       return `<div class="row" style="flex-wrap:wrap;${cur?'':'background:var(--warn-bg)'}"><div class="t" style="flex:1 1 130px"><b>${L.title}</b><span>${[L.sub, (MONEY||r.who===WHO)?fmtS(r.rate)+' ₽':''].filter(Boolean).join(' · ')}</span></div><div style="flex:1 1 160px;display:flex;gap:8px;align-items:center">${inp(id, tabelDefault(r), tabelHint(r))}${ad?`<span class="chip ${chatAdv?'good':'info'}" style="white-space:nowrap" title="оплата за рекламу — по чату">${chatAdv?'смена была':checked?'без смены':g.played?'чат не разобран':'по чату после матча'}</span>`:''}</div></div>`; };
     const isOp=r=>/^Оператор|микс-зон/i.test(r.pos); const ops=all.filter(isOp).sort((a,b)=>tabelLabel(a).title.localeCompare(tabelLabel(b).title,'ru')); const rest=all.filter(r=>!isOp(r));
-    return `<div class="sec" style="margin-top:14px">${DIRS[d].name}<small>${f.done} из ${f.need} заполнено</small></div><div class="g list" style="margin-top:8px">${rest.map(rowHtml).join('')}</div>
-    ${ops.length?`<div class="sec" style="margin-top:12px">Операторы<small>по камерам</small></div><div class="g list" style="margin-top:8px">${ops.map(rowHtml).join('')}</div>`:''}${hid.length?`<div class="note">${hid.some(isOpRow)?'Операторов в этом матче вписывает старший оператор':'Остальные позиции вписывает ответственный за направление'}${(()=>{ const got=hid.map(r=>{ const v=(names[d+'|'+r.pos]||'').trim(); return v?tabelLabel(r).title+' — '+esc(v):''; }).filter(Boolean); return got.length?': '+got.join(', '):' (ещё не вписано)'; })()}.</div>`:''}`; }).join('')}
+    return `<div class="sec" style="margin-top:14px">${DIRS[d].name}<small data-tabel-count="${d}">${f.done} из ${f.need} заполнено</small></div><div class="g list" style="margin-top:8px">${rest.map(rowHtml).join('')}</div>
+    ${ops.length?`<div class="sec" style="margin-top:12px">Операторы<small>по камерам</small></div><div class="g list" style="margin-top:8px">${ops.map(rowHtml).join('')}${d==='MK_KHL'&&cubeEditor(g)?cubeFields(e,okPart):''}</div>`:''}${hid.length?`<div class="note">${hid.some(isOpRow)?'Операторов в этом матче вписывает старший оператор':'Остальные позиции вписывает ответственный за направление'}${(()=>{ const got=hid.map(r=>{ const v=(names[d+'|'+r.pos]||'').trim(); return v?tabelLabel(r).title+' — '+esc(v):''; }).filter(Boolean); return got.length?': '+got.join(', '):' (ещё не вписано)'; })()}.</div>`:''}`; }).join('')}
   <datalist id="tab-people">${allPeople().map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
   ${okPart?`<button id="tab-edit" class="tile" style="margin-top:14px;width:100%;background:var(--card);color:var(--accent);font-weight:800;padding:14px;border-radius:16px;text-align:center;border:1.5px solid var(--accent)">Изменить состав</button>`:''}
   ${okPart?'':`<button id="tab-confirm" class="tile" style="margin-top:14px;background:var(--accent-fill);color:#fff;font-weight:800;padding:14px;border-radius:16px;text-align:center">Подтвердить состав</button>`}
-  <div class="note">Фамилию можно заменить: нажмите на неё и впишите другую, она найдётся в списке людей. Пустые клетки — меняющиеся позиции. После «Подтвердить» начисления считаются по этому составу, поправить можно кнопкой «изменить». Кто идёт на каждый матч и монтаж рекламы, здесь не спрашивается — это считается само. Черновик и подтверждение хранятся на этом телефоне, позже — в базе.</div>`;
+  <div class="note">${cubeEditor(g)?'Дополнительный оператор — только на этот матч. Основной состав сохраняется.':'Чтобы заменить человека, нажмите на его фамилию. После правок подтвердите состав.'}</div>`;
 }
 function debtTile(){ const t=debtTotal('Трактор'), o=debtTotal('другое'); const n=debtPeople().filter(x=>x.bal>0).length; if(!DEBTS.length) return `<button class="g tile" data-open="debts" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span class="stripe" style="background:var(--faint)"></span><div style="flex:1"><b style="display:block;font-weight:800">Долги и авансы</b><span style="font-size:12.5px;color:var(--muted)">пока пусто · нажмите, чтобы записать</span></div>${chev}</button>`;
   return `<button class="g pad tile" data-open="debts" style="border-left:5px solid ${t+o>0?'var(--bad)':'var(--faint)'}"><div class="tile-h"><div class="lbl c" style="color:${t+o>0?'var(--bad)':'var(--muted)'}">Долги и авансы · мне должны</div><span class="chip ${n?'bad':'info'}">${n} чел.</span></div><div class="num big">${fmtS(t+o)} ₽</div><div class="sub">по «Трактору» ${fmtS(t)} · не по проекту ${fmtS(o)} · вычитаем из выплат</div></button>`; }
@@ -2243,23 +2387,78 @@ on(document,'click',e=>{ const c=e.target.closest('[data-copy]'); if(c){ const v
   const cp=e.target.closest('#doc-copy'); if(cp){ const txt=docText(cp.dataset.sec,cp.dataset.doc); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Скопировано')).catch(()=>toast('Не удалось скопировать')); return; }
   const sh=e.target.closest('#doc-share'); if(sh){ const txt=docText(sh.dataset.sec,sh.dataset.doc); if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Скопировано, отправка недоступна')).catch(()=>{}); } });
 on(document,'input',e=>{ const el=e.target; if(!el.dataset||!el.dataset.tabel||!curTab) return; const en=TAB[curTab]=TAB[curTab]||{names:{},adv:{},otv:false,confirmed:false}; en.names=en.names||{}; en.adv=en.adv||{};
+  if(el.dataset.op!=null){
+    en.extraOps[Number(el.dataset.op)]=el.value; en.cubeDraft=true; delete en.extraPayees;
+    saveTab(); updateTabBtn(); return;
+  }
   const id=el.dataset.id; if(id==='otv') en.otv=el.checked; else if(id.startsWith('adv:')) en.adv[id.slice(4)]=el.checked; else { en.names[id]=el.value; const row=el.closest('.row'); if(row) row.style.background=el.value.trim()?'':'var(--warn-bg)'; } saveTab(); updateTabBtn(); });
 on(document,'click',e=>{ const i=e.target.closest('input.fio[data-locked]'); if(!i) return; const id=i.dataset.id; const b=$('#tab-edit'); if(!b) return; b.click(); const n=[...document.querySelectorAll('#sheet-body input.fio')].find(x=>x.dataset.id===id); if(n){ n.focus(); try{ n.setSelectionRange(n.value.length,n.value.length); }catch(err){} } });
 
+on(document,'click',e=>{
+  const button=e.target.closest('#cube-add,[data-remove-op]');
+  if(!button||!curTab||!$('#tab-confirm')) return;
+  const g=CAL.find(x=>tabKey(x)===curTab);
+  if(!cubeEditor(g)) return;
+  const en=TAB[curTab]||(TAB[curTab]={names:{},adv:{},otv:false,confirmed:false});
+  const list=en.extraOps=cubeNames(en).slice();
+  const adding=button.id==='cube-add';
+  if(adding){
+    const empty=[...document.querySelectorAll('#sheet-body input[data-op]')].find(x=>!x.value.trim());
+    if(empty){ empty.focus(); return; }
+    list.push('');
+  }else list.splice(Number(button.dataset.removeOp),1);
+  delete en.extraPayees;
+  en.cubeDraft=true;
+  saveTab();
+  const top=$('#sheet-body').scrollTop;
+  openSheet('tm:'+g.iso+':'+g.league,true);
+  $('#sheet-body').scrollTop=top;
+  if(adding){
+    const input=$('#sheet-body input[data-op="'+(list.length-1)+'"]');
+    input.focus({preventScroll:true}); input.scrollIntoView({block:'center'});
+  }
+});
 function tabMissing(){ return [...document.querySelectorAll('#sheet-body input.fio')].filter(i=>!i.value.trim()).map(i=>{ const b=i.closest('.row')&&i.closest('.row').querySelector('.t b'); return b?b.textContent:i.dataset.id; }); }
-function updateTabBtn(){ const b=$('#tab-confirm'); if(!b) return; const m=tabMissing(); b.disabled=m.length>0; b.style.opacity=m.length?'.55':'1'; b.textContent=m.length?`Не заполнено: ${m.slice(0,3).join(', ')}${m.length>3?' и ещё '+(m.length-3):''}`:'Подтвердить состав'; }
-on(document,'click',e=>{ const b=e.target.closest('#tab-confirm,#tab-edit'); if(!b||!curTab) return; if(b.id==='tab-confirm'&&tabMissing().length){ alert('Сначала впишите фамилии во все позиции: '+tabMissing().join(', ')); return; } const en=TAB[curTab]=TAB[curTab]||{names:{},adv:{},otv:false,confirmed:false}; const yes=(b.id==='tab-confirm'); const g0=CAL.find(x=>tabKey(x)===curTab);
+function updateTabBtn(){ const b=$('#tab-confirm'); if(!b) return; const count=$('#sheet-body [data-tabel-count="MK_KHL"]');
+  if(count){
+    const fields=[...document.querySelectorAll('#sheet-body input.fio[data-id^="MK_KHL|"]')];
+    count.textContent=fields.filter(x=>x.value.trim()).length+' из '+fields.length+' заполнено';
+  }
+  const issue=cubeProblem();
+  if(issue){ b.disabled=true; b.style.opacity='1'; b.textContent=issue; return; }
+  const m=tabMissing(); b.disabled=m.length>0; b.style.opacity=m.length?'.55':'1'; b.textContent=m.length?`Не заполнено: ${m.slice(0,3).join(', ')}${m.length>3?' и ещё '+(m.length-3):''}`:'Подтвердить состав'; }
+on(document,'click',e=>{ const b=e.target.closest('#tab-confirm,#tab-edit'); if(!b||!curTab) return; if(b.id==='tab-confirm'&&cubeProblem()){ toast(cubeProblem()); return; } if(b.id==='tab-confirm'&&tabMissing().length){ alert('Сначала впишите фамилии во все позиции: '+tabMissing().join(', ')); return; } const en=TAB[curTab]=TAB[curTab]||{names:{},adv:{},otv:false,confirmed:false}; const yes=(b.id==='tab-confirm'); const g0=CAL.find(x=>tabKey(x)===curTab);
   
   if(en.ops==null){ if(en.confirmed){ if(!(en.dirs&&en.dirs.length)) en.dirs=g0.dirs.slice(); en.ops=en.dirs.slice(); } else { en.dirs=[]; en.ops=[]; } } en.dirs=en.dirs||[];
   const setIn=(arr,d,on)=>{ const i=arr.indexOf(d); if(on&&i<0) arr.push(d); if(!on&&i>=0) arr.splice(i,1); };
   [...new Set([...document.querySelectorAll('#sheet-body input.fio[data-id]')].map(i=>i.dataset.id.split('|')[0]))].forEach(d=>{ if(dirPart(d)&&tabelRows(d,g0).some(r=>canFill(r,d)&&!isOpRow(r))) setIn(en.dirs,d,yes); else if(dirPart(d)&&!tabelRows(d,g0).some(r=>!isOpRow(r))) setIn(en.dirs,d,yes); if(opsPart(d,g0)) setIn(en.ops,d,yes); });
-  en.confirmed=(en.dirs.length+en.ops.length)>0; en.pending=true; saveTab(); const key=curTab; const [iso,lg]=key.split('|');
+  if(yes&&cubeEditor(g0)&&Array.isArray(en.extraOps)){
+    en.extraOps=en.extraOps.map(n=>n.trim().replace(/ +/g,' '));
+    delete en.cubeDraft;
+  }
+  en.confirmed=(en.dirs.length+en.ops.length)>0;
+  if(!yes&&cubeEditor(g0)){
+    en.cubeDraft=true; delete en.pending;
+    saveTab(); openSheet('tm:'+g0.iso+':'+g0.league,true); return;
+  }
+  en.pending=true; saveTab(); const key=curTab; const [iso,lg]=key.split('|');
   
   openSheet('tm:'+iso+':'+lg,true); toast(yes?'Подтверждено. Отправляю в базу…':'Открыто для правки');
-  pushTab(key).then(ok=>{ if(ok){ dropLocalTab(key); toast('Записано в базу'); } else if(window.DATA_URL) toast('База долго отвечает — сохранено на телефоне, отправлю ещё раз сам'); }); });
+  pushTab(key).then(ok=>{
+    if(ok==null||!en.pending||tabWrites.has(key)) return;
+    if(ok){
+      dropLocalTab(key); toast('Записано в базу');
+      if(!DEMO&&Array.isArray(en.extraOps)&&window.__refresh) window.__refresh(true);
+    }else if(window.DATA_URL) toast('Сохранено на телефоне. Повторю отправку.');
+  }); });
 function dropLocalTab(key){ if(TAB[key]) delete TAB[key].pending; try{ const loc=JSON.parse(LS.getItem('trr.tabel2')||'{}'); delete loc[key]; LS.setItem('trr.tabel2',JSON.stringify(loc)); }catch(e){} }
 
-function syncTabs(){ let loc={}; try{ loc=JSON.parse(LS.getItem('trr.tabel2')||'{}'); }catch(e){} return Object.keys(loc).filter(k=>loc[k]&&loc[k].pending).reduce((p,k)=>p.then(()=>{ TAB[k]=loc[k]; return pushTab(k,0).then(ok=>{ if(ok) dropLocalTab(k); }); }),Promise.resolve()); }
+function syncTabs(){ let loc={}; try{ loc=JSON.parse(LS.getItem('trr.tabel2')||'{}'); }catch(e){}
+  return Object.keys(loc).filter(k=>loc[k]?.pending).reduce((p,k)=>p.then(()=>{
+    if(tabWrites.has(k)||!TAB[k]?.pending) return;
+    return pushTab(k,0).then(ok=>{ if(ok&&TAB[k]?.pending&&!tabWrites.has(k)){ dropLocalTab(k); if(Array.isArray(TAB[k].extraOps)&&window.__refresh) window.__refresh(true); } });
+  }),Promise.resolve());
+}
 setTimeout(syncTabs,5000); clearInterval(window.__syncT); window.__syncT=setInterval(syncTabs,60000);
 function saveDebt(row,btn){ if(btn){ btn.disabled=true; btn.textContent='Сохраняю…'; } return pushDebt(row).then(ok=>{ if(!ok){ if(btn){ btn.disabled=false; btn.textContent='Повторить'; } alert('Не удалось записать в базу. Проверьте связь и повторите.'); return false; } DEBTS.push({date:row.date,project:row.project,who:row.who,op:row.op,sum:row.sum,form:row.form,note:row.note,by:ROLE,when:'',month:row.month||''}); toast('Записано'); if(window.__refresh) setTimeout(()=>window.__refresh(),800); return true; }); }
 on(document,'click',e=>{ const b=e.target.closest('#df-save'); if(b){ const v=id=>($('#'+id)||{}).value||''; const row={date:v('df-date'),project:v('df-project')||'Трактор',who:v('df-who').trim(),op:v('df-op'),sum:parseFloat(v('df-sum').replace(/\s/g,'').replace(',','.'))||0,form:v('df-form'),note:v('df-note').trim()};
@@ -2826,8 +3025,11 @@ function jsonp(k){ return new Promise((res,rej)=>{ const cb='cb'+Date.now(); win
       const names=pick(entry.names), adv=pick(entry.adv);
       const d=(entry.dirs||[]).filter(dir=>dirs.has(dir)), o=(entry.ops||entry.dirs||[]).filter(ops);
       const otv=dirs.has('TR_MHL')&&!!entry.otv;
-      if(!entry.pending && !Object.keys(names).length && !Object.keys(adv).length && !d.length && !o.length && !otv) continue;
+      const cube=j.tabelOps&&game.endsWith('|КХЛ')&&Array.isArray(entry.extraOps);
+      if(!entry.pending && !Object.keys(names).length && !Object.keys(adv).length && !d.length && !o.length && !otv && !cube) continue;
       keep[game]={names,adv,dirs:d,ops:o,otv,confirmed:!!entry.confirmed,pending:!!entry.pending};
+      if(cube) keep[game].extraOps=entry.extraOps.filter(n=>typeof n==='string');
+      if(j.tabelOps&&entry.cubeDraft&&game.endsWith('|КХЛ')) keep[game].cubeDraft=true;
     }
     localStorage.setItem('trr.tabel2',JSON.stringify(keep));
   }
