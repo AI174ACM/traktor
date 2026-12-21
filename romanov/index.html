@@ -575,7 +575,7 @@ html:root .v3-archive .v3-title{width:100%;justify-content:space-between;min-hei
 .v3-opp{flex:1;min-width:0;overflow-wrap:anywhere}
 .v3-opp b{font:800 17px/1.23 var(--display);letter-spacing:-.5px}
 .v3-opp small{font:500 14px/1.3 var(--body-text);color:var(--muted)}
-.v3-emblem{width:37px;height:41px;flex:none}
+.v3-oppmark{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--display);letter-spacing:.02em;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .v3-note,.v3-stamp{font-size:14px;color:var(--muted);line-height:1.45;margin:13px 3px;overflow-wrap:anywhere}
 .v3-stamp{font-size:12px;text-align:center}
 .v3-list+.v3-list,.v3-list+.v3-archive,.v3-stage+.v3-list,.v3-form+.v3-btn,.v3-archive+.g,.v3-list+.v3-stage{margin-top:13px}
@@ -725,6 +725,14 @@ html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;
 .dela-day i{position:absolute;right:3px;top:2px;font-style:normal;font-size:10px;line-height:15px;min-width:15px;border-radius:999px;background:var(--crew);color:#fff}
 .dela-day i.hot{background:var(--bad)}
 .dela-hint{margin-top:6px}
+.dela-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.dela-stat{appearance:none;border:0;background:var(--card);border-radius:16px;padding:12px 10px;text-align:left;cursor:pointer;display:grid;gap:2px;box-shadow:inset 0 0 0 1px var(--faint);color:var(--ink)}
+.dela-stat b{font:800 24px/1.05 var(--display,Manrope),sans-serif}
+.dela-stat span{font-size:12px;font-weight:700;color:var(--muted)}
+.dela-stat.bad b{color:var(--bad)}
+.dela-more{appearance:none;border:0;background:none;width:100%;min-height:46px;cursor:pointer}
+.dela-more .t b{color:var(--accent)}
+.dela-home .dela-row .dela-main{min-height:48px;padding-top:10px;padding-bottom:10px}
 
 </style></head><body>
 <div id="app">
@@ -746,7 +754,7 @@ html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "rom";
-const BUILD = "20261221-1510";
+const BUILD = "20261221-1519";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -2621,12 +2629,22 @@ const Dela=(()=>{
     <label><span>С кем</span><input class="fio" id="dela-person" maxlength="80" value="${esc(t.person)}" placeholder="имя, если есть"></label>
     <button type="button" class="tile dela-btn" data-dela-save="${t.id}">Сохранить изменения</button></div>
    <button type="button" class="tile dela-btn dela-del" data-dela-del="${t.id}">Удалить дело</button>`; }
+ 
+ function home(){
+  const head=`<div class="v3-head"><h2>Мои дела</h2><button type="button" data-open="dela">Все дела</button></div>`;
+  if(!S.data) return `<section class="dela-home">${head}<div class="g pad"><div class="sub">${S.err?esc(S.err):'Загружаю дела…'}</div></div></section>`;
+  const t=today(), L=todayList(), soon=open().filter(x=>when(x)&&when(x)>t), late=L.filter(x=>when(x)&&when(x)<t).length;
+  const stat=(k,lbl,n,tone)=>`<button type="button" class="dela-stat${tone?' '+tone:''}" data-dela-go="${k}"><b>${n}</b><span>${lbl}</span></button>`;
+  const top=L.slice(0,4);
+  return `<section class="dela-home">${head}<div class="dela-stats">${stat('today','на сегодня',L.length,late?'bad':'')}${stat('inbox','без срока',inbox().length)}${stat('soon','впереди',soon.length)}</div>
+   ${top.length?`<div class="g list">${top.map(row).join('')}${L.length>top.length?`<button type="button" class="row dela-more" data-dela-go="today"><span class="t"><b>Ещё ${L.length-top.length}</b></span>${chev}</button>`:''}</div>`:`<div class="g pad"><div class="sub">На сегодня дел нет.${soon.length?' Ближайшее — '+esc(soon.sort(sortT)[0].title)+', '+nice(when(soon[0])):''}</div></div>`}</section>`; }
  function body(id){ const [k,v]=String(id||'').split(':'); return k==='task'?card(v):main(); }
  function screen(id){ if(!owner) return '<div class="lt"><h1>Нет доступа</h1><p>этот экран открывается только владельцу</p></div>';
   if(!S.data&&!S.busy) setTimeout(load,0);
   return `<div id="dela-root">${body(id)}</div>`; }
 
- on(document,'click',e=>{ const b=e.target.closest('[data-dela-tab],[data-dela-act],[data-dela-day],[data-dela-month],[data-dela-reload],[data-dela-pickdate],[data-dela-save],[data-dela-del]'); if(!b||!owner) return; e.preventDefault(); e.stopPropagation();
+ on(document,'click',e=>{ const g=e.target.closest('[data-dela-go]'); if(g&&owner){ e.preventDefault(); e.stopPropagation(); S.tab=g.dataset.delaGo; S.day=''; openSheet('dela'); return; }
+  const b=e.target.closest('[data-dela-tab],[data-dela-act],[data-dela-day],[data-dela-month],[data-dela-reload],[data-dela-pickdate],[data-dela-save],[data-dela-del]'); if(!b||!owner) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.delaTab){ S.tab=b.dataset.delaTab; redraw(); return; }
   if(b.dataset.delaAct){ const op=b.dataset.delaAct, v=b.dataset.value; act(op,+b.dataset.id,op==='pri'?+v:v); if(op==='done'&&(STACK[STACK.length-1]||'').startsWith('dela:task:')) goBack(); return; }
   if(b.dataset.delaDay!==undefined){ S.day=S.day===b.dataset.delaDay?'':b.dataset.delaDay; redraw(); return; }
@@ -2635,8 +2653,8 @@ const Dela=(()=>{
   if(b.dataset.delaSave){ const g=id=>(($('#'+id)||{}).value||'').trim(); const title=g('dela-title'); if(!title){ alert('Впишите, что сделать'); return; } document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); act('edit',+b.dataset.delaSave,JSON.stringify({title,project:g('dela-project'),person:g('dela-person')})); return; }
   if(b.dataset.delaDel){ if(!confirm('Удалить дело насовсем?')) return; act('delete',+b.dataset.delaDel,''); goBack(); return; }
   if(b.dataset.delaReload!==undefined) load(); },true);
- if(owner&&!S.data) setTimeout(load,1500); 
- return {owner,screen,count:()=>S.data?count():null};
+ if(owner&&!S.data) setTimeout(load,300); 
+ return {owner,screen,home,count:()=>S.data?count():null};
 })();
 
 
@@ -2684,7 +2702,7 @@ const paths={refresh:'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
  const note=t=>`<p class="v3-note">${esc(t)}</p>`;
  const button=(go,t,style='')=>`<button type="button" class="v3-btn ${style}" data-open="${esc(go)}">${esc(t)}</button>`;
  const line=(key,k,t,s='',v='',tone='')=>`<button class="row v3-row" type="button" data-open="${esc(key)}">${k?`<span class="v3-icon ${tone}">${ico(k)}</span>`:''}<span class="t"><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</span>${v!==''?`<b class="v3-amount">${esc(v)}</b>`:''}${chev}</button>`;
- const brand=`<div class="v3-brand"><svg aria-hidden="true" viewBox="0 0 42 38"><path fill="currentColor" d="M8 3h34l-4.1 8H4zM15 14h10.3L15 35H4.4z"/><path fill="var(--accent)" d="M28.7 14H36L25.7 35h-7.3z"/></svg><div>${DEMO?'Метеор':window.BASE?'Шоу':'Трактор'}<small>26/27${DEMO?' · Пример':''}</small></div></div>`;
+ const brand=`<div class="v3-brand"><div>${DEMO?'Метеор':window.BASE?'ИП Романов':'ИП Мельников'}<small>сезон 26/27${DEMO?' · пример':''}</small></div></div>`; 
  function top(){
   const role=owner?'Владелец':ROLE==='producer'?'Продюсер':DOC_READ||PAY_READ?'Офис':'Сотрудник';
   return `<header class="v3-top">${brand}<div>${search?`<button data-open="v3find" aria-label="Поиск">${ico('search')}</button>`:''}${owner&&['home','money'].includes(current())?`<button data-v3eye aria-label="${HIDE?'Показать суммы в сводке':'Скрыть суммы в сводке'}" aria-pressed="${HIDE}">${ico(HIDE?'blind':'eye')}</button>`:''}<button class="v3-role" data-open="v3profile">${role}${ico('down')}</button></div></header>`;
@@ -2747,9 +2765,11 @@ const paths={refresh:'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
   try{const u=new URL(d.link);if(u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.hostname))file=`<a class="v3-btn" target="_blank" rel="noopener noreferrer" href="${esc(u.href)}">Открыть документ</a>`;}catch{}
   return title(docName(d),docSub(d))+block([['Договор',d.contract],['Месяц работы',d.month],['Подписи',d.sign],['Сумма',owner&&d.sum?cash(d.sum):'']].filter(x=>x[1]).map(([a,b])=>`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`).join(''))+(file||note('Прямой ссылки в архиве нет.'))+button('arh','Документы и подписи','soft');
  }
+ 
+ const oppMark=n=>{ const w=String(n||'').replace(/[«»"]/g,'').split(/[\s-]+/).filter(x=>x&&!/^(ХК|МХК|ЖХК|ХК)$/i.test(x)); return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'').slice(1,2))).toUpperCase(); };
  function ticket(){
   const g=CAL_ALL.filter(x=>!x.played&&x.date>=TODAY).sort((a,b)=>a.date-b.date)[0];if(!g)return '';
-  return `<section>${heading('Ближайший матч','<button data-tab="cal">Календарь</button>')}<button class="g v3-ticket" data-open="${esc('game:'+g.iso+':'+g.league)}"><span class="v3-date">${g.date.getDate()}<small>${MONTHS[g.date.getMonth()]}</small></span><svg class="v3-emblem" aria-hidden="true" viewBox="0 0 44 48"><path d="M3 3h38v20q0 12-19 22Q3 35 3 23Z" stroke="currentColor" stroke-width="2.6" fill="none"/><path d="M10 12h24l-3 6H7zm6 9h7L16 35l-5-5z" fill="currentColor"/><path d="M26 21h7L25 37l-4-3z" fill="var(--accent)"/></svg><span class="v3-opp"><b>${esc(g.opp||g.title)}</b><small>${esc(g.league)} · ${g.home?'Дома':'Выезд'}</small></span>${chev}</button></section>`;
+  return `<section>${heading('Ближайший матч','<button data-tab="cal">Календарь</button>')}<button class="g v3-ticket" data-open="${esc('game:'+g.iso+':'+g.league)}"><span class="v3-date">${g.date.getDate()}<small>${MONTHS[g.date.getMonth()]}</small></span><span class="v3-oppmark" aria-hidden="true">${esc(oppMark(g.opp||g.title))}</span><span class="v3-opp"><b>${esc(g.opp||g.title)}</b><small>${esc(g.league)} · ${g.home?'Дома':'Выезд'}</small></span>${chev}</button></section>`;
  }
 
  const snap=owner?DATA.bankSnapshot:null;
@@ -2986,10 +3006,9 @@ const paths={refresh:'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
  }
  function landing(){
   const pending=taskList(),n=todo().length,bk=bank();
-  const colA=hero()+archive()+`<div class="v3-smallonly">${ticket()}</div>`+
+  const colA=(typeof Dela!=='undefined'&&Dela.owner?Dela.home():'')+hero()+archive()+`<div class="v3-smallonly">${ticket()}</div>`+
    `<section>${heading('Деньги и платежи')}${block(monthDue()+line('chain','bank','Деньги заказчиков','Выставлено и оплачено')+line('v3subscriptions','card','Подписки и комиссии','Сервисы и банковские расходы')+line('me','wallet','Мне','Расчёт по выполненным работам'))}</section>`;
-  const dn=typeof Dela!=='undefined'&&Dela.owner?Dela.count():null;
-  const work=(typeof Dela!=='undefined'&&Dela.owner?line('dela','check','Мои дела','Из Telegram-помощника',dn==null?'':String(dn)):'')+line('tasks','list','Задачи и сроки','Открыть список',String(pending.length))+
+  const work=line('tasks','list','Задачи и сроки','Открыть список',String(pending.length))+
    line('tabel','hockey','Табель',n?'Проверить матчи · '+n:'Составы и замены')+
    line('ttv:','report','Трактор ТВ','Отчёт по дням')+(GRAF_REVIEWER?line('grafreport','edit','Графика','Месячный отчёт'):'')+
    (nonMatchDirs().length?line('other','list','Не по матчам','Дополнительные работы'):'');
