@@ -705,8 +705,13 @@ html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;
 .dela-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .dela-pill{appearance:none;border:0;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--ink);font:700 14px Manrope,sans-serif;box-shadow:inset 0 0 0 1.5px var(--faint);cursor:pointer;min-height:44px}
 .dela-pill.on{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
-.dela-date{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-weight:700;font-size:14px}
-.dela-date input{max-width:190px;min-height:44px}
+.dela-date{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.dela-date input{flex:1 1 150px;min-height:44px}
+.dela-edit{display:grid;gap:10px;margin-top:10px}
+.dela-edit label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dela-edit textarea,.dela-edit input{font:600 16px Manrope,sans-serif;color:var(--ink);width:100%;box-sizing:border-box;min-height:44px;resize:vertical}
+.dela-edit .dela-btn{margin-top:4px}
+.dela-btn.dela-del{background:var(--card);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad);margin-bottom:16px}
 .dela-cal{margin-top:10px}
 .dela-calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .dela-calh b{font-size:15px}
@@ -741,7 +746,7 @@ html:root #v-home .tile[data-gocal] .sub{display:block;-webkit-line-clamp:unset;
 const PLAIN = null;
 const DATA_URL = "https://script.google.com/macros/s/AKfycbxCbvLT3P1cEXYuEv2BH8S8xkbIUhY2CsCmjCh339Y8W1yte-hQJCC90o1vMMJbBAKM/exec";
 const BASE = "rom";
-const BUILD = "20261221-1458";
+const BUILD = "20261221-1510";
 const SW = true;
 function boot(DATA){
 const TODAY = (()=>{ const s=DATA.today; if(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); } const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); })(); const VAT=0.05, USN=0.06;
@@ -2523,7 +2528,7 @@ const Dela=(()=>{
    if(d===t) return 'сегодня'+hm; if(d===addDays(t,1)) return 'завтра'+hm; if(d===addDays(t,-1)) return 'вчера'+hm;
    const x=new Date(d+'T12:00:00'); return x.getDate()+' '+MONTHS_G[x.getMonth()]+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'')+', '+WD[x.getDay()]+hm; };
  const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ')+' ₽';
- const tasks=()=>(S.data&&S.data.tasks)||[];
+ const tasks=()=>((S.data&&S.data.tasks)||[]).filter(t=>t.status!=='deleted');
  const open=()=>tasks().filter(t=>t.status==='open');
  const when=t=>t.due||(t.remind_at||'').slice(0,10);
  const sortT=(a,b)=>(b.pri-a.pri)||((when(a)||'9999')<(when(b)||'9999')?-1:(when(a)||'9999')>(when(b)||'9999')?1:a.id-b.id);
@@ -2538,14 +2543,15 @@ const Dela=(()=>{
    const j=await r.json(); if(j.error==='busy') throw new Error('сервер занят, повторите через минуту'); if(j.error==='403') throw new Error('нет доступа'); if(!j.ok) throw new Error(/[а-яё]/i.test(j.error||'')?j.error:'сервер ответил ошибкой'); return j; }
   finally{ clearTimeout(tm); }
  }
- function redraw(){ const top=STACK[STACK.length-1]; if(top&&top.split(':')[0]==='dela'){ const b=$('#sheet-body'); const y=b?b.scrollTop:0; renderSheet(top); if(b) b.scrollTop=y; } const cur=document.querySelector('.tab[aria-selected="true"]'); const v=$('#v-home'); if(v&&!v.hidden&&(!cur||cur.dataset.tab==='home')) try{ v.innerHTML=scrub(SeasonUI.top()+VIEWS.home()); }catch(e){} }
+ function redraw(force){ const top=STACK[STACK.length-1]; if(top&&top.split(':')[0]==='dela'){ const root=$('#dela-root'); const a=document.activeElement; const typing=root&&a&&root.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName);
+   if(root&&!typing) root.innerHTML=scrub(body(top.split(':').slice(1).join(':'))); else if(!root) renderSheet(top); else if(force) renderSheet(top); } const cur=document.querySelector('.tab[aria-selected="true"]'); const v=$('#v-home'); if(v&&!v.hidden&&(!cur||cur.dataset.tab==='home')) try{ v.innerHTML=scrub(SeasonUI.top()+VIEWS.home()); }catch(e){} }
  async function load(){ if(!owner||S.busy) return; S.busy=true; S.err='';
   try{ S.data=await call({op:'list'}); }catch(e){ S.err=e.name==='AbortError'?'сервер не ответил':e.message; } finally{ S.busy=false; redraw(); } }
  async function act(op,id,value){
   const t=tasks().find(x=>x.id===id); if(!t) return;
   const prev=JSON.stringify(t);
   if(op==='done'){ t.status='done'; t.closed=today(); } if(op==='reopen'){ t.status='open'; t.closed=''; }
-  if(op==='move'){ t.due=value; if(t.remind_at) t.remind_at=value+t.remind_at.slice(10); } if(op==='pri') t.pri=+value;
+  if(op==='move'){ t.due=value; if(t.remind_at) t.remind_at=value+t.remind_at.slice(10); } if(op==='pri') t.pri=+value; if(op==='edit') Object.assign(t,JSON.parse(value)); if(op==='delete') t.status='deleted';
   redraw();
   try{ S.data=await call({op,id,value:String(value==null?'':value)}); S.err=''; }
   catch(e){ Object.assign(t,JSON.parse(prev)); S.err='Не сохранилось: '+(e.name==='AbortError'?'сервер не ответил':e.message); }
@@ -2606,20 +2612,29 @@ const Dela=(()=>{
    <div class="g pad">${[['Проект',t.project],['С кем',t.person],['Срок',nice(t.due)],['Напомнить',nice(t.remind_at)],['Сделано',done?nice(t.closed)||'да':'']].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')||'<div class="sub">Ни срока, ни проекта не указано.</div>'}</div>
    <button type="button" class="tile dela-btn ${done?'line':''}" data-dela-act="${done?'reopen':'done'}" data-id="${t.id}">${done?'Вернуть в работу':'Сделано'}</button>
    ${done?'':`${sec('Перенести')}<div class="dela-pills">${mv(d,'Сегодня')}${mv(addDays(d,1),'Завтра')}${mv(mon,'В понедельник')}${mv(addDays(d,7),'Через неделю')}</div>
-   <label class="dela-date"><span>Другой день</span><input type="date" class="fio" data-dela-date="${t.id}" value="${esc(t.due||'')}" min="${d}"></label>
+   <div class="dela-date"><input type="date" class="fio" id="dela-date" value="${esc(t.due||'')}" min="${d}" aria-label="Другой день"><button type="button" class="dela-pill" data-dela-pickdate="${t.id}">Перенести на этот день</button></div>
    ${sec('Срочность')}<div class="dela-pills">${pr(1,'🔥 Срочно')}${pr(0,'Обычное')}${pr(-1,'Когда-нибудь')}</div>`}
-   <div class="note">Изменить текст или удалить дело — напишите боту, например: «дело ${t.id} …».</div>`; }
+   ${sec('Изменить')}<div class="g pad dela-edit">
+    <label><span>Что сделать</span><textarea class="fio" id="dela-title" rows="2" maxlength="300">${esc(t.title)}</textarea></label>
+    <label><span>Проект</span><input class="fio" id="dela-project" list="dela-projects" maxlength="80" value="${esc(t.project)}" placeholder="например, Трактор"></label>
+    <datalist id="dela-projects">${[...new Set(tasks().map(x=>x.project).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <label><span>С кем</span><input class="fio" id="dela-person" maxlength="80" value="${esc(t.person)}" placeholder="имя, если есть"></label>
+    <button type="button" class="tile dela-btn" data-dela-save="${t.id}">Сохранить изменения</button></div>
+   <button type="button" class="tile dela-btn dela-del" data-dela-del="${t.id}">Удалить дело</button>`; }
+ function body(id){ const [k,v]=String(id||'').split(':'); return k==='task'?card(v):main(); }
  function screen(id){ if(!owner) return '<div class="lt"><h1>Нет доступа</h1><p>этот экран открывается только владельцу</p></div>';
   if(!S.data&&!S.busy) setTimeout(load,0);
-  const [k,v]=String(id||'').split(':'); return k==='task'?card(v):main(); }
+  return `<div id="dela-root">${body(id)}</div>`; }
 
- on(document,'click',e=>{ const b=e.target.closest('[data-dela-tab],[data-dela-act],[data-dela-day],[data-dela-month],[data-dela-reload]'); if(!b||!owner) return; e.preventDefault(); e.stopPropagation();
+ on(document,'click',e=>{ const b=e.target.closest('[data-dela-tab],[data-dela-act],[data-dela-day],[data-dela-month],[data-dela-reload],[data-dela-pickdate],[data-dela-save],[data-dela-del]'); if(!b||!owner) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.delaTab){ S.tab=b.dataset.delaTab; redraw(); return; }
   if(b.dataset.delaAct){ const op=b.dataset.delaAct, v=b.dataset.value; act(op,+b.dataset.id,op==='pri'?+v:v); if(op==='done'&&(STACK[STACK.length-1]||'').startsWith('dela:task:')) goBack(); return; }
   if(b.dataset.delaDay!==undefined){ S.day=S.day===b.dataset.delaDay?'':b.dataset.delaDay; redraw(); return; }
   if(b.dataset.delaMonth){ const [y,m]=(S.month||today().slice(0,7)).split('-').map(Number); const d=new Date(y,m-1+(+b.dataset.delaMonth),1); S.month=d.getFullYear()+'-'+pad(d.getMonth()+1); redraw(); return; }
+  if(b.dataset.delaPickdate){ const v=($('#dela-date')||{}).value||''; if(!/^\d{4}-\d\d-\d\d$/.test(v)){ alert('Сначала выберите день'); return; } act('move',+b.dataset.delaPickdate,v); return; }
+  if(b.dataset.delaSave){ const g=id=>(($('#'+id)||{}).value||'').trim(); const title=g('dela-title'); if(!title){ alert('Впишите, что сделать'); return; } document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); act('edit',+b.dataset.delaSave,JSON.stringify({title,project:g('dela-project'),person:g('dela-person')})); return; }
+  if(b.dataset.delaDel){ if(!confirm('Удалить дело насовсем?')) return; act('delete',+b.dataset.delaDel,''); goBack(); return; }
   if(b.dataset.delaReload!==undefined) load(); },true);
- on(document,'change',e=>{ const i=e.target.closest('[data-dela-date]'); if(!i||!owner||!/^\d{4}-\d\d-\d\d$/.test(i.value)) return; act('move',+i.dataset.delaDate,i.value); });
  if(owner&&!S.data) setTimeout(load,1500); 
  return {owner,screen,count:()=>S.data?count():null};
 })();
